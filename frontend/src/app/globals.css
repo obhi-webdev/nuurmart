@@ -11,6 +11,8 @@
 @import "../styles/shopping-pages.css";
 @import "../styles/product-collection-v3.css";
 @import "../styles/premium-home-v2.css";
+@import "../styles/category-product-shelves-v1.css";
+@import "../styles/reference-home-v3.css";
 
 :root {
   --nm-green: #173c30;

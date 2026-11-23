@@ -1,4 +1,10 @@
 "use client";
+
+import { AllProductsGrid } from "@/components/home/products/AllProductsGrid";
+
+import { CategoryProductShelves } from "@/components/home/products/CategoryProductShelves";
+
+import { TopSellingProducts } from "@/components/home/products/TopSellingProducts";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -19,7 +25,7 @@ import { CartDrawer } from "@/components/layout/CartDrawer";
 import { categoryUrl } from "@/features/products/routes";
 import { ProductCard } from "@/components/home/ProductCard";
 import { PremiumHero } from "@/components/home/hero/PremiumHero";
-import { PromoBanners } from "@/components/home/promotions/PromoBanners";
+import { FeaturedCategories } from "@/components/home/FeaturedCategories";
 import {
   type Category,
 } from "@/features/products/catalog";
@@ -90,201 +96,236 @@ export function Storefront() {
       />
 
       <main>
+        {/* NUURMART_REFERENCE_HOME_V3 */}
         <PremiumHero />
-        <PromoBanners />
+        <FeaturedCategories categories={categories} />
+        <TopSellingProducts />
+        <CategoryProductShelves />
+        <AllProductsGrid />
+        </main>
 
-        <section className="nm-benefits">
-          <div className="nm-container nm-benefits-inner">
-            <div><Truck size={20} /><span>Convenient Delivery</span></div>
-            <div><ShieldCheck size={20} /><span>Quality-Focused Selection</span></div>
-            <div><PackageCheck size={20} /><span>Carefully Packed</span></div>
-            <div><Leaf size={20} /><span>Naturally Inspired</span></div>
-          </div>
-        </section>
+            {/* NUURMART_PREMIUM_FOOTER_FINAL_V3 */}
+      <footer className="nmft3-footer">
+        <div className="nmft3-container">
 
-        <section className="nm-section nm-categories-section" id="categories">
-          <div className="nm-container">
-            <div className="nm-section-heading">
-              <div>
-                <span className="nm-eyebrow">FIND YOUR ESSENTIALS</span>
-                <h2>Shop by <em>Category</em></h2>
-              </div>
-              <Link href="/collections" className="nm-text-link">
-                Explore All <ArrowUpRight size={17} />
+          <div className="nmft3-grid">
+
+            {/* BRAND */}
+            <div className="nmft3-brand">
+
+              <Link
+                href="/"
+                className="nmft3-logo"
+              >
+                <span className="nmft3-logo-symbol">
+                  ✳
+                </span>
+
+                <span className="nmft3-logo-copy">
+                  <strong>
+                    NUUR<span>MART</span>
+                  </strong>
+
+                  <small>
+                    NATURALLY GOOD
+                  </small>
+                </span>
               </Link>
-            </div>
 
-            <div className="nm-categories-grid">
-              {categories.filter((item) => item.name !== "All").map((item) => (
-                <Link
-                  key={item.name}
-                  href={categoryUrl(item.name)}
-                  className="nm-category-card"
-                >
-                  <div className="nm-category-art">
-                    <Image
-                      src={categoryPhotos[item.name] || "/images/campaigns/organic-market.jpg"}
-                      alt={`${item.name} category`}
-                      fill
-                      sizes="(max-width: 760px) 33vw, 17vw"
-                      className="nm3-category-photo"
-                    />
-                  </div>
-                  <strong>{item.name}</strong>
-                  <small>{item.description}</small>
-                  <ArrowUpRight size={16} />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="nm-section nm-shop-section" id="shop">
-          <div className="nm-container">
-            <div className="nm-section-heading">
-              <div>
-                <span className="nm-eyebrow">THE NUURMART EDIT</span>
-                <h2>Curated for <em>You</em></h2>
-                <p>Everyday essentials, with a little more care.</p>
-              </div>
-              <div className="nm-product-counter">
-                {filtered.length} PRODUCTS
-              </div>
-            </div>
-
-            <div className="nm-filters">
-              {categories.map((item) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  className={category === item.name ? "active" : ""}
-                  onClick={() => setCategory(item.name)}
-                >
-                  {item.name === "All" ? "All Products" : item.name}
-                </button>
-              ))}
-            </div>
-
-            {error ? (
-              <div className="nm-no-results" role="alert">
-                <h3>Unable to load products</h3>
-                <p>{error}. Please verify the NuurMart API.</p>
-              </div>
-            ) : loading ? (
-              <div className="nm-no-results" role="status">
-                <h3>Loading the collection...</h3>
-              </div>
-            ) : filtered.length > 0 ? (
-              <div className="nm-product-grid">
-                {filtered.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAdd={addToCart}
-                    favorite={favorites.includes(product.id)}
-                    onFavorite={toggleFavorite}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="nm-no-results">
-                <h3>No matching products found.</h3>
-                <p>Try another search or select a different category.</p>
-                <button
-                  className="nm-btn nm-btn-dark"
-                  onClick={() => {
-                    setQuery("");
-                    setCategory("All");
-                  }}
-                >
-                  Reset Filters
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="nm-story" id="story">
-          <div className="nm-container nm-story-inner">
-            <div className="nm-story-art">
-              <span className="nm-story-leaf">🌿</span>
-              <span className="nm-story-art-caption">
-                THE GOODNESS OF NATURE
-              </span>
-            </div>
-            <div className="nm-story-copy">
-              <span className="nm-eyebrow">THE NUURMART PHILOSOPHY</span>
-              <h2>
-                A little more <em>care</em>
-                <br />
-                in every choice.
-              </h2>
-              <p>
-                We believe that better everyday living begins with
-                thoughtful choices. NuurMart brings together grocery
-                essentials, natural ingredients and comforting
-                favourites in one considered shopping experience.
+              <p className="nmft3-description">
+                NuurMart brings together natural
+                grocery essentials, premium honey,
+                dates and everyday food products
+                in one convenient shopping
+                destination.
               </p>
-              <div className="nm-story-values">
-                <span><Check size={17} /> Thoughtful Selection</span>
-                <span><Check size={17} /> Everyday Essentials</span>
-                <span><Check size={17} /> Simple Shopping</span>
+
+              <div className="nmft3-location">
+                <Leaf size={18} />
+                <span>Bangladesh</span>
               </div>
-              <a href="#shop" className="nm-btn nm-btn-light">
-                Discover Our Collection <ArrowUpRight size={17} />
-              </a>
-            </div>
-          </div>
-        </section>
 
-        <section className="nm-newsletter">
-          <div className="nm-container nm-newsletter-inner">
+              <p className="nmft3-contact-note">
+                Official contact information
+                will be available soon.
+              </p>
+
+            </div>
+
+            {/* INFORMATION */}
+            <div className="nmft3-column">
+
+              <h3>Information</h3>
+
+              <Link href="/">
+                Home
+              </Link>
+
+              <Link href="/collections">
+                Our Collections
+              </Link>
+
+              <Link href="/checkout">
+                Shopping Bag
+              </Link>
+
+              <span>
+                About Us — Coming Soon
+              </span>
+
+              <span>
+                Contact Us — Coming Soon
+              </span>
+
+              <span>
+                Privacy &amp; Terms — Coming Soon
+              </span>
+
+            </div>
+
+            {/* SHOP BY */}
+            <div className="nmft3-column">
+
+              <h3>Shop By</h3>
+
+              <Link href={categoryUrl("Honey")}>
+                Honey
+              </Link>
+
+              <Link href={categoryUrl("Dates")}>
+                Premium Dates
+              </Link>
+
+              <Link href={categoryUrl("Oil & Ghee")}>
+                Oil &amp; Ghee
+              </Link>
+
+              <Link href={categoryUrl("Spices")}>
+                Spices
+              </Link>
+
+              <Link href={categoryUrl("Nuts & Seeds")}>
+                Nuts &amp; Seeds
+              </Link>
+
+              <Link href={categoryUrl("Organic Foods")}>
+                Organic Foods
+              </Link>
+
+            </div>
+
+            {/* SUPPORT */}
+            <div className="nmft3-column">
+
+              <h3>Support</h3>
+
+              <Link href="/orders/track">
+                Track Your Order
+              </Link>
+
+              <Link href="/checkout">
+                Shopping Bag
+              </Link>
+
+              <Link href="/collections">
+                Browse Products
+              </Link>
+
+              <span>
+                Help Center — Coming Soon
+              </span>
+
+              <span>
+                FAQ — Coming Soon
+              </span>
+
+            </div>
+
+            {/* CONSUMER POLICY */}
+            <div className="nmft3-column">
+
+              <h3>Consumer Policy</h3>
+
+              <span>
+                Return Policy — Coming Soon
+              </span>
+
+              <span>
+                Refund Policy — Coming Soon
+              </span>
+
+              <span>
+                Exchange Policy — Coming Soon
+              </span>
+
+              <span>
+                Cancellation Policy — Coming Soon
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* SERVICE FEATURES */}
+          <div className="nmft3-features">
+
             <div>
-              <span className="nm-eyebrow">STAY IN THE LOOP</span>
-              <h2>Good things are <em>coming.</em></h2>
-              <p>New collections and thoughtful offers, all in one place.</p>
+              <Truck size={21} />
+              <span>Convenient Delivery</span>
             </div>
-            <div className="nm-newsletter-note">
-              <Leaf size={24} />
-              <span>Follow our journey as NuurMart grows.</span>
-            </div>
-          </div>
-        </section>
-      </main>
 
-      <footer className="nm-footer">
-        <div className="nm-container nm-footer-grid">
-          <div>
-            <a href="/" className="nm-logo nm-footer-logo">
-              <span className="nm-logo-symbol">✳</span>
-              <span>NUUR<span>MART</span><small>NATURALLY GOOD</small></span>
-            </a>
+            <div>
+              <ShieldCheck size={21} />
+              <span>Thoughtful Product Selection</span>
+            </div>
+
+            <div>
+              <PackageCheck size={21} />
+              <span>Carefully Packed</span>
+            </div>
+
+            <div>
+              <Leaf size={21} />
+              <span>Naturally Inspired</span>
+            </div>
+
+          </div>
+
+          {/* BOTTOM FOOTER */}
+          <div className="nmft3-bottom">
+
             <p>
-              A fresh perspective on everyday grocery shopping.
-              Simple, thoughtful, naturally good.
+              © {new Date().getFullYear()}
+              {" "}NuurMart. All rights reserved.
             </p>
+
+            <div className="nmft3-payment">
+
+              <span>PAYMENT METHOD</span>
+
+              <strong>
+                Cash on Delivery (COD)
+              </strong>
+
+            </div>
+
+            <a
+              href="#top"
+              className="nmft3-back-top"
+              aria-label="Back to top"
+              onClick={event => {
+                event.preventDefault();
+                window.scrollTo({
+                  top: 0,
+                  behavior: "smooth"
+                });
+              }}
+            >
+              ↑
+            </a>
+
           </div>
-          <div>
-            <h4>EXPLORE</h4>
-            <a href="#shop">Shop All</a>
-            <a href="#categories">Categories</a>
-            <a href="#story">Our Story</a>
-          </div>
-          <div>
-            <h4>SHOPPING</h4>
-            <a href="#shop">Honey & Dates</a>
-            <a href="#shop">Organic Essentials</a>
-            <a href="#shop">New Collections</a>
-          </div>
-          <div>
-            <h4>NUURMART</h4>
-            <p>Bangladesh</p>
-            <p>Customer support details coming soon.</p>
-          </div>
-        </div>
-        <div className="nm-container nm-footer-bottom">
-          <span>© {new Date().getFullYear()} NuurMart. All rights reserved.</span>
-          <span>MADE WITH CARE <Leaf size={14} /></span>
+
         </div>
       </footer>
 

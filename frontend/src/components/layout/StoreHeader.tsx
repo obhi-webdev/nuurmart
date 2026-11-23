@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
+import { useState } from "react";
 import {
-  ArrowRight,
+  Heart,
+  MapPin,
   Menu,
   Search,
-  ShoppingBag,
+  ShoppingCart,
   UserRound,
-  X,
+  X
 } from "lucide-react";
-import { useState } from "react";
 import type { Category } from "@/features/products/catalog";
 
 type Props = {
@@ -19,104 +21,147 @@ type Props = {
   onCategory: (value: Category) => void;
 };
 
+const navigation: Category[] = [
+  "All",
+  "Honey",
+  "Dates",
+  "Oil & Ghee",
+  "Spices",
+  "Nuts & Seeds",
+  "Organic Foods"
+];
+
 export function StoreHeader({
   count,
   query,
   onQuery,
   onCart,
-  onCategory,
+  onCategory
 }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navigation: Category[] = [
-    "All",
-    "Honey",
-    "Dates",
-    "Oil & Ghee",
-    "Spices",
-    "Nuts & Seeds",
-    "Organic Foods",
-  ];
-
-  function selectCategory(value: Category) {
-    onCategory(value);
+  function selectCategory(category: Category) {
+    onCategory(category);
     setMobileOpen(false);
+
     document.getElementById("shop")?.scrollIntoView({
-      behavior: "smooth",
+      behavior: "smooth"
+    });
+  }
+
+  function searchProducts() {
+    document.getElementById("shop")?.scrollIntoView({
+      behavior: "smooth"
     });
   }
 
   return (
     <>
-      <div className="nm-announcement">
-        Thoughtfully sourced. Naturally better.
-        <span> Discover the NuurMart experience <ArrowRight size={13} /></span>
-      </div>
-
-      <header className="nm-header">
-        <div className="nm-container nm-header-inner">
-          <button
-            type="button"
-            className="nm-mobile-menu"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle navigation"
-          >
-            {mobileOpen ? <X /> : <Menu />}
-          </button>
-
-          <a className="nm-logo" href="/" aria-label="NuurMart homepage">
-            <span className="nm-logo-symbol">✳</span>
-            <span>
-              NUUR<span>MART</span>
+      <header className="nmr-header">
+        <div className="nmr-container nmr-header-inner">
+          <Link href="/" className="nmr-logo">
+            <span className="nmr-logo-mark">✳</span>
+            <span className="nmr-logo-copy">
+              <strong>NUUR<span>MART</span></strong>
               <small>NATURALLY GOOD</small>
             </span>
-          </a>
+          </Link>
 
-          <label className="nm-search">
-            <Search size={19} />
+          <form
+            className="nmr-search"
+            role="search"
+            onSubmit={event => {
+              event.preventDefault();
+              searchProducts();
+            }}
+          >
             <input
               type="search"
               value={query}
-              onChange={(event) => onQuery(event.target.value)}
-              placeholder="Search honey, dates, organic essentials..."
+              onChange={event => onQuery(event.target.value)}
+              placeholder="Search in NuurMart..."
               aria-label="Search products"
             />
-            <span>SEARCH</span>
-          </label>
+            <button type="submit" aria-label="Search">
+              <Search size={22}/>
+            </button>
+          </form>
 
-          <div className="nm-header-actions">
-            <span className="nm-account" title="Customer account coming soon">
-              <UserRound size={21} />
-              <span>Account</span>
+          <div className="nmr-header-actions">
+            <Link href="/orders/track" className="nmr-action">
+              <MapPin size={23} strokeWidth={1.8}/>
+              <span>Track Order</span>
+            </Link>
+
+            <span
+              className="nmr-action nmr-unavailable"
+              title="Customer accounts coming soon"
+              aria-label="Customer sign in coming soon"
+            >
+              <UserRound size={23} strokeWidth={1.8}/>
+              <span>Sign In</span>
             </span>
+
+            <span
+              className="nmr-action nmr-unavailable"
+              title="Wishlist page coming soon"
+              aria-label="Wishlist page coming soon"
+            >
+              <Heart size={23} strokeWidth={1.8}/>
+              <span>Wishlist</span>
+            </span>
+
             <button
               type="button"
+              className="nmr-action nmr-cart-action"
               onClick={onCart}
-              className="nm-cart-button"
               aria-label={`Open cart, ${count} items`}
             >
-              <ShoppingBag size={22} />
+              <span className="nmr-cart-icon">
+                <ShoppingCart size={23} strokeWidth={1.8}/>
+                {count > 0 && (
+                  <i>{count}</i>
+                )}
+              </span>
               <span>Cart</span>
-              {count > 0 && <i>{count}</i>}
+            </button>
+
+            <button
+              type="button"
+              className="nmr-action nmr-menu-trigger"
+              onClick={() => setMobileOpen(value => !value)}
+              aria-label="Toggle categories"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen
+                ? <X size={24}/>
+                : <Menu size={24}/>}
+              <span>More</span>
             </button>
           </div>
         </div>
       </header>
 
-      <nav className={`nm-nav ${mobileOpen ? "nm-nav-open" : ""}`}>
-        <div className="nm-container nm-nav-inner">
-          {navigation.map((item) => (
+      <nav
+        className={`nmr-navigation ${
+          mobileOpen ? "nmr-navigation-open" : ""
+        }`}
+        aria-label="Product categories"
+      >
+        <div className="nmr-container nmr-navigation-inner">
+          {navigation.map(category => (
             <button
-              key={item}
+              key={category}
               type="button"
-              onClick={() => selectCategory(item)}
+              onClick={() => selectCategory(category)}
             >
-              {item === "All" ? "Shop All" : item}
+              {category === "All" ? "Offer Zone" : category}
             </button>
           ))}
-          <a href="#story" onClick={() => setMobileOpen(false)}>
-            Our Story
-          </a>
+
+          <Link href="/collections">
+            All Collections
+          </Link>
         </div>
       </nav>
     </>

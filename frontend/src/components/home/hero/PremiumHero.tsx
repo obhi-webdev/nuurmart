@@ -1,66 +1,140 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowDownRight, ArrowUpRight, Leaf } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+const slides = [
+  {
+    image: "/images/campaigns/hero-gourmet.jpg",
+    eyebrow: "WELCOME TO NUURMART",
+    title: "Naturally Good.",
+    subtitle: "Fresh Choices, Better Living.",
+    description:
+      "Discover carefully selected grocery essentials."
+  },
+  {
+    image: "/images/campaigns/organic-market.jpg",
+    eyebrow: "PURE & THOUGHTFUL",
+    title: "Goodness in Every Choice.",
+    subtitle: "Everyday Essentials.",
+    description:
+      "Explore natural ingredients and pantry favourites."
+  },
+  {
+    image: "/images/campaigns/healthy-food.jpg",
+    eyebrow: "THE NUURMART COLLECTION",
+    title: "Eat Well. Live Well.",
+    subtitle: "Made for Your Everyday.",
+    description:
+      "Find wholesome products for your daily routine."
+  }
+];
 
 export function PremiumHero() {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActive(current => (current + 1) % slides.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  function move(delta: number) {
+    setActive(current => (
+      current + delta + slides.length
+    ) % slides.length);
+  }
+
   return (
-    <section className="nm-v2-hero" aria-labelledby="nm-hero-title">
-      <div className="nm-container nm-v2-hero-shell">
-        <div className="nm-v2-hero-copy">
-          <div className="nm-v2-overline">
-            <Leaf size={15} strokeWidth={1.5} />
-            THE ART OF GOOD LIVING
-          </div>
+    <section className="nmr-hero" aria-label="Featured promotions">
+      <div className="nmr-container nmr-hero-grid">
+        <div className="nmr-main-banner">
+          {slides.map((slide, index) => (
+            <div
+              className={`nmr-slide ${
+                index === active ? "nmr-slide-active" : ""
+              }`}
+              key={slide.image}
+              aria-hidden={index !== active}
+            >
+              <Image
+                src={slide.image}
+                alt={slide.title}
+                fill
+                priority={index === 0}
+                sizes="(max-width: 800px) 100vw, 70vw"
+                className="nmr-slide-image"
+              />
 
-          <h1 id="nm-hero-title">
-            Nature&apos;s finest.
-            <br />
-            <em>For your everyday.</em>
-          </h1>
+              <div className="nmr-slide-shade"/>
 
-          <p>
-            From carefully selected pantry essentials to
-            naturally inspired favourites, discover a more
-            thoughtful way to shop.
-          </p>
+              <div className="nmr-slide-content">
+                <span>{slide.eyebrow}</span>
+                <h1>{slide.title}</h1>
+                <h2>{slide.subtitle}</h2>
+                <p>{slide.description}</p>
+                <Link
+                  href="/collections"
+                  tabIndex={index === active ? 0 : -1}
+                >
+                  Shop Now <ArrowRight size={17}/>
+                </Link>
+              </div>
+            </div>
+          ))}
 
-          <div className="nm-v2-hero-actions">
-            <a className="nm-v2-primary" href="#shop">
-              Explore the Collection
-              <ArrowUpRight size={17} />
-            </a>
-            <a href="#categories" className="nm-v2-secondary">
-              Browse Categories
-              <ArrowDownRight size={17} />
-            </a>
-          </div>
+          <button
+            type="button"
+            className="nmr-hero-arrow nmr-hero-prev"
+            onClick={() => move(-1)}
+            aria-label="Previous banner"
+          >
+            <ArrowLeft size={19}/>
+          </button>
 
-          <div className="nm-v2-hero-footer">
-            <span>01 / 03</span>
-            <span className="nm-v2-line" />
-            <span>CURATED GROCERY ESSENTIALS</span>
+          <button
+            type="button"
+            className="nmr-hero-arrow nmr-hero-next"
+            onClick={() => move(1)}
+            aria-label="Next banner"
+          >
+            <ArrowRight size={19}/>
+          </button>
+
+          <div className="nmr-slider-dots">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.image}
+                type="button"
+                onClick={() => setActive(index)}
+                className={index === active ? "active" : ""}
+                aria-label={`Show banner ${index + 1}`}
+              />
+            ))}
           </div>
         </div>
 
-        <div className="nm-v2-hero-image">
+        <Link href="/collections" className="nmr-side-banner">
           <Image
-            src="/images/campaigns/hero-gourmet.jpg"
-            alt="Beautifully arranged gourmet food and fresh ingredients"
+            src="/images/campaigns/organic-market.jpg"
+            alt="NuurMart natural grocery collection"
             fill
-            priority
-            sizes="(max-width: 800px) 100vw, 55vw"
-            className="nm-v2-cover"
+            sizes="(max-width: 800px) 100vw, 30vw"
           />
-          <div className="nm-v2-image-shade" />
-          <div className="nm-v2-image-label">
-            <span>THE NUURMART EDIT</span>
-            <strong>Good food. Beautiful moments.</strong>
+          <div className="nmr-side-shade"/>
+          <div className="nmr-side-content">
+            <span>DISCOVER NUURMART</span>
+            <h2>Better Food.<br/>Better Everyday.</h2>
+            <p>Explore our naturally inspired collection.</p>
+            <strong>
+              Explore Collection <ArrowRight size={17}/>
+            </strong>
           </div>
-          <div className="nm-v2-image-seal">
-            <Leaf size={23} strokeWidth={1.25} />
-            <span>NATURALLY</span>
-            <strong>GOOD</strong>
-          </div>
-        </div>
+        </Link>
       </div>
     </section>
   );
