@@ -1,0 +1,360 @@
+/* NUURMART INVENTORY V6 */
+
+.nrv-product-page .nrv-product-inventory {
+  width: 100%;
+  padding: 25px !important;
+  overflow: hidden;
+}
+
+.nvi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.nvi-kicker {
+  color: #e48b12;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+
+.nvi-head h2 {
+  margin: 7px 0;
+  font-size: 23px;
+  color: #172238;
+}
+
+.nvi-head p {
+  margin: 0;
+  color: #8895a6;
+  font-size: 12px;
+}
+
+.nvi-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e5eaf0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: #fff;
+  color: #25354b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Statistics */
+
+.nvi-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.nvi-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 19px;
+  border-radius: 13px;
+  border: 1px solid #e9edf3;
+  background: #fafbfd;
+}
+
+.nvi-stat span {
+  color: #8592a3;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nvi-stat strong {
+  color: #172238;
+  font-size: 24px;
+  font-weight: 850;
+}
+
+/* Filters */
+
+.nvi-filters {
+  border: 1px solid #e8ecf2;
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.nvi-filters > input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #e2e8ef !important;
+  border-radius: 9px;
+  background: #f9fafc !important;
+  padding: 0 15px;
+  margin-bottom: 11px;
+  color: #26354a;
+  font-size: 12px;
+}
+
+.nvi-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.nvi-filter-controls select,
+.nvi-pages select {
+  min-width: 130px;
+  min-height: 39px;
+  border: 1px solid #e2e8ef;
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px 12px;
+  color: #26354a;
+  font-size: 11px;
+}
+
+.nvi-reset {
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 10px 17px;
+  color: #26354a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Table */
+
+.nvi-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e7ecf2;
+  border-radius: 12px;
+}
+
+.nvi-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.nvi-table thead {
+  background: #f7f9fc;
+}
+
+.nvi-table th {
+  text-align: left;
+  padding: 17px 14px;
+  color: #657288;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.nvi-table td {
+  padding: 15px 14px;
+  border-top: 1px solid #edf0f5;
+  vertical-align: middle;
+  color: #26364a;
+}
+
+.nvi-table tbody tr:hover {
+  background: #fafbfd;
+}
+
+.nvi-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 205px;
+}
+
+.nvi-image {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5ebe9;
+  border-radius: 9px;
+  background: #f3f6f4;
+  overflow: hidden;
+}
+
+.nvi-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nvi-image span {
+  font-size: 24px;
+}
+
+.nvi-product-details {
+  min-width: 0;
+}
+
+.nvi-product-details strong {
+  display: block;
+  color: #1c2a3e;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.nvi-product-details small {
+  display: block;
+  margin-top: 5px;
+  color: #9aa5b3;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.nvi-sku {
+  color: #526176;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nvi-category {
+  display: inline-block;
+  border-radius: 7px;
+  background: #f2f5f8;
+  color: #53647a;
+  padding: 8px 10px;
+  font-size: 10px;
+}
+
+.nvi-price {
+  color: #17283d;
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.nvi-stock,
+.nvi-status {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.nvi-stock.available,
+.nvi-status.active {
+  background: #e1f8eb;
+  color: #16884d;
+}
+
+.nvi-stock.empty,
+.nvi-status.draft {
+  background: #fff0d9;
+  color: #b47518;
+}
+
+.nvi-status.archived {
+  background: #edf1f5;
+  color: #68778b;
+}
+
+.nvi-edit {
+  border: 1px solid #f2d5a9;
+  border-radius: 8px;
+  background: #fff7ec;
+  color: #a8640d;
+  padding: 10px 17px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nvi-edit:hover {
+  background: #f59a0b;
+  color: #152039;
+}
+
+.nvi-empty {
+  padding: 55px 15px !important;
+  text-align: center;
+  color: #8593a4 !important;
+}
+
+/* Pagination */
+
+.nvi-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 19px;
+  color: #8592a3;
+  font-size: 11px;
+}
+
+.nvi-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.nvi-pages button {
+  padding: 10px 13px;
+  border: 1px solid #e2e8ef;
+  border-radius: 8px;
+  background: white;
+  color: #26354a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nvi-pages button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .nvi-stats {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .nrv-product-page .nrv-product-inventory {
+    padding: 15px !important;
+  }
+
+  .nvi-head {
+    align-items: flex-start;
+  }
+
+  .nvi-head h2 {
+    font-size: 19px;
+  }
+
+  .nvi-stat {
+    padding: 13px;
+  }
+
+  .nvi-stat strong {
+    font-size: 20px;
+  }
+
+  .nvi-filter-controls select,
+  .nvi-reset {
+    flex: 1;
+  }
+}

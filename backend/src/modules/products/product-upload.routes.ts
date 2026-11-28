@@ -2,58 +2,35 @@ import { Router } from "express";
 import multer from "multer";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import {
   requireAdmin,
   requireTrustedOrigin
 } from "../auth/admin.security.js";
+import {
+  uploadProductMedia,
+  deleteProductMedia
+} from "./product-media.service.js";
 
 export const productUploadRouter = Router();
 
-// NUURMART_PRODUCTION_UPLOAD_GUARD_V1
-// Render's ephemeral filesystem is not durable media storage.
-productUploadRouter.use((req, res, next) => {
-  if (process.env.NODE_ENV === "production") {
-    res.status(503).json({
-      success: false,
-      message:
-        "Image uploads are temporarily disabled until " +
-        "persistent cloud media storage is configured."
-    });
-    return;
-  }
-
-  next();
-});
-
-const UPLOAD_DIR = path.resolve(
-  process.cwd(),
-  "uploads",
-  "products"
-);
-
-const MAX_SIZE = 5 * 1024 * 1024;
+// NUURMART_IMAGEKIT_V1
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: MAX_SIZE,
+    fileSize: 5 * 1024 * 1024,
     files: 1,
     fields: 0
   },
   fileFilter: (_req, file, callback) => {
-    const allowed = [
+    if (![
       "image/jpeg",
       "image/png",
       "image/webp"
-    ];
-
-    if (!allowed.includes(file.mimetype)) {
-      callback(new Error("Only JPEG, PNG and WebP are allowed"));
+    ].includes(file.mimetype)) {
+      callback(new Error("Unsupported image format"));
       return;
     }
-
     callback(null, true);
   }
 });
@@ -63,17 +40,14 @@ productUploadRouter.post(
   requireAdmin,
   requireTrustedOrigin,
   (req, res, next) => {
-    upload.single("image")(req, res, (error) => {
+    upload.single("image")(req, res, error => {
       if (error) {
         res.status(400).json({
           success: false,
-          message: error instanceof multer.MulterError
-            ? "Invalid image upload or file too large"
-            : "Unsupported image format"
+          message: "Invalid image or file exceeds 5 MB"
         });
         return;
       }
-
       next();
     });
   },
@@ -99,18 +73,14 @@ productUploadRouter.post(
         !["jpeg", "png", "webp"].includes(metadata.format) ||
         !metadata.width ||
         !metadata.height ||
-        metadata.width < 1 ||
-        metadata.height < 1 ||
         metadata.width * metadata.height > 20_000_000
       ) {
         res.status(400).json({
           success: false,
-          message: "Invalid or unsupported image content"
+          message: "Invalid image content"
         });
         return;
       }
-
-      const filename = `${randomUUID()}.webp`;
 
       const optimized = await sharp(req.file.buffer, {
         limitInputPixels: 20_000_000,
@@ -121,38 +91,71 @@ productUploadRouter.post(
           fit: "inside",
           withoutEnlargement: true
         })
-        .webp({ quality: 83, effort: 4 })
+        .webp({
+          quality: 83,
+          effort: 4
+        })
         .toBuffer();
 
-      await mkdir(UPLOAD_DIR, { recursive: true });
-
-      await writeFile(
-        path.join(UPLOAD_DIR, filename),
+      const result = await uploadProductMedia(
         optimized,
-        { flag: "wx" }
+        `${randomUUID()}.webp`
       );
 
       res.status(201).json({
         success: true,
-        data: {
-          url: `/uploads/products/${filename}`,
-          filename,
-          size: optimized.length,
-          mimeType: "image/webp"
-        }
+        data: result
       });
     } catch (error) {
-      if (error instanceof Error && (
-        /unsupported image format|Input buffer|corrupt|pixel limit|image exceeds/i
-          .test(error.message)
-      )) {
+      next(error);
+    }
+  }
+);
+
+productUploadRouter.delete(
+  "/product-image",
+  requireAdmin,
+  requireTrustedOrigin,
+  async (req, res, next) => {
+    try {
+      const url = req.body?.url;
+
+      if (
+        typeof url !== "string" ||
+        url.length > 2048
+      ) {
         res.status(400).json({
           success: false,
-          message: "Invalid or corrupted image"
+          message: "Valid image URL required"
         });
         return;
       }
 
+      const result = await deleteProductMedia(url);
+
+      if (result === "in_use") {
+        res.status(409).json({
+          success: false,
+          message:
+            "Image is still used by a product. " +
+            "Save the product without this image first."
+        });
+        return;
+      }
+
+      if (result === "not_managed") {
+        res.status(404).json({
+          success: false,
+          message: "Managed ImageKit image not found"
+        });
+        return;
+      }
+
+      res.json({
+        success: true,
+        message: "Image deleted from ImageKit"
+      });
+    } catch (error) {
       next(error);
     }
   }

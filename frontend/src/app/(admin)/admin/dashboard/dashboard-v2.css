@@ -1,0 +1,529 @@
+/* NUURMART ADMIN DASHBOARD V2 */
+
+.nmad2-dashboard {
+  --admin-green: #063b2e;
+  --admin-orange: #ed8725;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #f6f8f7;
+  color: #24332b;
+}
+
+.nmad2-sidebar {
+  background: #fff;
+  border-right: 1px solid #e5ebe6;
+  padding: 29px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nmad2-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 20px;
+  color: var(--admin-green);
+}
+
+.nmad2-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #fff1e5;
+  color: var(--admin-orange);
+}
+
+.nmad2-brand strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -.05em;
+}
+
+.nmad2-brand small {
+  display: block;
+  color: #929e96;
+  font-size: 9px;
+  letter-spacing: .15em;
+}
+
+.nmad2-nav-label {
+  font-size: 10px;
+  color: #9ba69f;
+  font-weight: 750;
+  letter-spacing: .15em;
+  padding: 0 13px;
+}
+
+.nmad2-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nmad2-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 8px;
+  color: #64746a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.nmad2-nav-item:hover {
+  background: #f1f6f2;
+  color: var(--admin-green);
+}
+
+.nmad2-nav-item.active {
+  background: #eaf3ed;
+  color: var(--admin-green);
+}
+
+.nmad2-sidebar-bottom {
+  margin-top: auto;
+  padding: 20px 10px 0;
+  border-top: 1px solid #eef1ee;
+  font-size: 11px;
+  color: #718075;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.nmad2-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22ab68;
+}
+
+.nmad2-main {
+  min-width: 0;
+}
+
+.nmad2-topbar {
+  background: #fff;
+  min-height: 107px;
+  border-bottom: 1px solid #e6ebe7;
+  padding: 24px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nmad2-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: var(--admin-orange);
+  margin-bottom: 7px;
+}
+
+.nmad2-topbar h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #243329;
+}
+
+.nmad2-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nmad2-actions a,
+.nmad2-actions button {
+  border: 1px solid #dfe8e1;
+  border-radius: 7px;
+  padding: 11px 14px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.nmad2-signout {
+  color: #aa5546;
+}
+
+.nmad2-content {
+  width: min(1250px, 100%);
+  margin: 0 auto;
+  padding: 30px 34px 55px;
+}
+
+.nmad2-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: var(--admin-green);
+  color: #fff;
+  padding: 33px 36px;
+  border-radius: 13px;
+}
+
+.nmad2-welcome span {
+  font-size: 10px;
+  color: #ffc187;
+  letter-spacing: .13em;
+  font-weight: 800;
+}
+
+.nmad2-welcome h2 {
+  margin: 9px 0;
+  color: #fff;
+  font-size: 28px;
+}
+
+.nmad2-welcome p {
+  margin: 0;
+  max-width: 500px;
+  color: #c9ded2;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.nmad2-welcome > svg {
+  opacity: .35;
+  flex-shrink: 0;
+}
+
+.nmad2-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 35px 0 18px;
+}
+
+.nmad2-section-heading h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+  color: #26362b;
+}
+
+.nmad2-section-heading p {
+  color: #8a968e;
+  font-size: 12px;
+  margin: 0;
+}
+
+.nmad2-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d8e3da;
+  border-radius: 7px;
+  padding: 10px 15px;
+  background: #fff;
+  color: #315940;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nmad2-refresh:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.nmad2-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff0ed;
+  border: 1px solid #ecc7bf;
+  color: #9a4436;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+
+.nmad2-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.nmad2-metric {
+  background: #fff;
+  border: 1px solid #e5ebe5;
+  border-radius: 10px;
+  padding: 20px 17px;
+  min-width: 0;
+}
+
+.nmad2-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  color: #64766a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.nmad2-metric-top svg {
+  color: #e38a32;
+  flex-shrink: 0;
+}
+
+.nmad2-metric > strong {
+  display: block;
+  font-size: 33px;
+  line-height: 1.2;
+  font-weight: 850;
+  margin: 17px 0 8px;
+  color: var(--admin-green);
+}
+
+.nmad2-metric p {
+  color: #929f95;
+  font-size: 10px;
+  margin: 0;
+}
+
+.nmad2-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.nmad2-module {
+  background: #fff;
+  border: 1px solid #e4ebe6;
+  border-radius: 11px;
+  padding: 24px;
+  color: #28392d;
+  display: flex;
+  flex-direction: column;
+  min-height: 228px;
+  transition: transform .2s, border-color .2s;
+}
+
+.nmad2-module:hover {
+  transform: translateY(-3px);
+  border-color: #b9d5c2;
+}
+
+.nmad2-module-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #fff1e5;
+  color: var(--admin-orange);
+  margin-bottom: 17px;
+}
+
+.nmad2-module h3 {
+  margin: 0 0 9px;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.nmad2-module p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #78877c;
+  margin: 0 0 18px;
+}
+
+.nmad2-open {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #db8028;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nmad2-status {
+  margin-top: 30px;
+  padding: 17px 20px;
+  background: #fff;
+  border: 1px solid #e5ece6;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  color: #718076;
+  font-size: 12px;
+}
+
+.nmad2-status > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nmad2-status svg {
+  color: #2b9560;
+}
+
+.nmad2-status strong {
+  color: #354a3a;
+}
+
+.nmad2-role {
+  padding: 7px 11px;
+  background: #eff6f0;
+  color: #34714b;
+  border-radius: 20px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.nmad2-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #2a6142;
+  background: #f5f8f5;
+}
+
+@keyframes nmad2-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nmad2-spinning {
+  animation: nmad2-spin 1s linear infinite;
+}
+
+@media(max-width:1250px) {
+  .nmad2-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:900px) {
+  .nmad2-dashboard {
+    display: block;
+  }
+
+  .nmad2-sidebar {
+    padding: 14px 18px;
+    gap: 10px;
+  }
+
+  .nmad2-brand {
+    padding: 0 0 8px;
+  }
+
+  .nmad2-nav-label,
+  .nmad2-sidebar-bottom {
+    display: none;
+  }
+
+  .nmad2-sidebar nav {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .nmad2-nav-item {
+    flex-shrink: 0;
+  }
+
+  .nmad2-content {
+    padding: 25px 20px;
+  }
+
+  .nmad2-topbar {
+    padding: 20px;
+  }
+
+  .nmad2-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:640px) {
+  .nmad2-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nmad2-topbar h1 {
+    font-size: 23px;
+  }
+
+  .nmad2-welcome {
+    padding: 25px 20px;
+  }
+
+  .nmad2-welcome h2 {
+    font-size: 23px;
+  }
+
+  .nmad2-welcome > svg {
+    display: none;
+  }
+
+  .nmad2-metrics,
+  .nmad2-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .nmad2-metric {
+    padding: 16px 12px;
+  }
+
+  .nmad2-metric > strong {
+    font-size: 27px;
+  }
+
+  .nmad2-metric-top {
+    font-size: 10px;
+  }
+
+  .nmad2-module {
+    padding: 17px 12px;
+    min-height: 225px;
+  }
+
+  .nmad2-module h3 {
+    font-size: 13px;
+  }
+
+  .nmad2-module p {
+    font-size: 11px;
+  }
+
+  .nmad2-status {
+    align-items: flex-start;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .nmad2-module {
+    transition: none;
+  }
+
+  .nmad2-spinning {
+    animation: none;
+  }
+}

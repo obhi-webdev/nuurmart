@@ -1,3 +1,9 @@
+
+// NUURMART_IMAGEKIT_ADMIN_V1
+import {
+  validateProductImages,
+  cleanupRemovedImages
+} from "./product-media.service.js";
 import { Router } from "express";
 import { z } from "zod";
 import { ProductModel } from "./product.model.js";
@@ -29,7 +35,12 @@ const productSchema = z.object({
   shortDescription: z.string().max(500),
   description: z.string().max(10000),
   images: z.array(
-    z.string().regex(/^\/(?:images\/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp)|uploads\/products\/[a-f0-9-]{36}\.webp)$/)
+    z.string().max(2048).refine(
+      value =>
+        /^\/(?:images\/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp)|uploads\/products\/[a-f0-9-]{36}\.webp)$/.test(value) ||
+        /^https:\/\/[^\s]+$/.test(value),
+      "Invalid product image URL"
+    )
   ).max(12),
   featured: z.boolean(),
   status: z.enum(["draft", "active", "archived"])
@@ -88,6 +99,14 @@ adminProductRouter.post(
         return;
       }
 
+      if (!await validateProductImages(parsed.data.images)) {
+        res.status(400).json({
+          success: false,
+          message: "Unknown or unmanaged cloud image URL"
+        });
+        return;
+      }
+
       if (!await validCategory(parsed.data.categorySlug)) {
         res.status(400).json({
           success: false,
@@ -136,6 +155,14 @@ adminProductRouter.patch(
         return;
       }
 
+      if (!await validateProductImages(parsed.data.images)) {
+        res.status(400).json({
+          success: false,
+          message: "Unknown or unmanaged cloud image URL"
+        });
+        return;
+      }
+
       if (!await validCategory(parsed.data.categorySlug)) {
         res.status(400).json({
           success: false,
@@ -156,6 +183,18 @@ adminProductRouter.patch(
           : {})
       };
 
+      const existing = await ProductModel.findById(
+        req.params.id
+      ).select("images").lean();
+
+      if (!existing) {
+        res.status(404).json({
+          success: false,
+          message: "Product not found"
+        });
+        return;
+      }
+
       const product = await ProductModel.findByIdAndUpdate(
         req.params.id,
         update,
@@ -170,7 +209,16 @@ adminProductRouter.patch(
         return;
       }
 
-      res.json({ success: true, data: product });
+      const mediaCleanup = await cleanupRemovedImages(
+        existing.images || [],
+        product.images || []
+      );
+
+      res.json({
+        success: true,
+        data: product,
+        mediaCleanup
+      });
     } catch (error) {
       dbError(error, res, next);
     }

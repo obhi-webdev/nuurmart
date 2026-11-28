@@ -1,8 +1,15 @@
 "use client";
 
+// NUURMART_PRODUCTS_ADMIN_V4
+import { AdminWorkspace } from "../AdminWorkspace";
+import "./admin-products-v4.css";
+import "./admin-products-v5.css";
+import "./admin-inventory-v6.css";
+
+
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus, Save, RefreshCw } from "lucide-react";
 import { adminMe } from "@/services/admin-api";
@@ -118,6 +125,17 @@ export default function AdminProductsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // NUURMART_PRODUCT_FORM_V5
+  const [editorOpen, setEditorOpen] = useState(false);
+
+  // NUURMART_INVENTORY_V6_FIXED
+  const [productSearch, setProductSearch] = useState("");
+  const [productCategory, setProductCategory] = useState("all");
+  const [productStatus, setProductStatus] = useState("all");
+  const [productStock, setProductStock] = useState("all");
+  const [productSort, setProductSort] = useState("newest");
+  const [productPage, setProductPage] = useState(1);
+  const [productPageSize, setProductPageSize] = useState(10);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -160,11 +178,100 @@ export default function AdminProductsPage() {
     }));
   }
 
+  // NUURMART_IMAGEKIT_SAFE_CANCEL_V2
+  async function finishEditor(
+    mode: "new" | "close"
+  ) {
+    if (saving || uploading || deletingImage) return;
+
+    const pendingUploads = Array.from(
+      newImageUploads.current
+    );
+
+    if (pendingUploads.length > 0) {
+      setDeletingImage(true);
+      setError("");
+      setMessage("");
+
+      const failed: string[] = [];
+
+      try {
+        for (const url of pendingUploads) {
+          try {
+            const response = await fetch(
+              `${API}/admin/uploads/product-image`,
+              {
+                method: "DELETE",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ url })
+              }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+              throw new Error(
+                result.message ||
+                "ImageKit cleanup request failed"
+              );
+            }
+
+            newImageUploads.current.delete(url);
+
+            setForm(current => {
+              const images = current.images.filter(
+                image => image !== url
+              );
+
+              return {
+                ...current,
+                images,
+                image: images[0] || ""
+              };
+            });
+          } catch {
+            failed.push(url);
+          }
+        }
+
+        if (failed.length > 0) {
+          setError(
+            `ImageKit cleanup failed for ${
+              failed.length
+            } image(s). The product editor remains open. ` +
+            "Please retry Cancel or Close."
+          );
+          return;
+        }
+      } finally {
+        setDeletingImage(false);
+      }
+    }
+
+    reset();
+    setError("");
+    setEditorOpen(mode === "new");
+
+    if (mode === "new") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+  }
+
   function startEdit(product: Product) {
     setEditing(product._id);
     setForm(toForm(product));
+    setError("");
     setMessage("");
-    document.getElementById("product-form")?.scrollIntoView({
+    setEditorOpen(true);
+
+    window.scrollTo({
+      top: 0,
       behavior: "smooth"
     });
   }
@@ -174,6 +281,10 @@ export default function AdminProductsPage() {
     setForm(empty);
     setMessage("");
   }
+
+  // NUURMART_IMAGEKIT_DASHBOARD_DELETE_V1
+  const newImageUploads = useRef<Set<string>>(new Set());
+  const [deletingImage, setDeletingImage] = useState(false);
 
   async function uploadSelectedImage(image: File) {
     if (uploading) return;
@@ -223,6 +334,10 @@ export default function AdminProductsPage() {
           image: images[0] || ""
         };
       });
+
+      if (typeof result.data?.url === "string") {
+        newImageUploads.current.add(result.data.url);
+      }
 
       setMessage("Image added to product gallery.");
     } catch (error) {
@@ -294,16 +409,113 @@ export default function AdminProductsPage() {
     };
   });
 
-  function removeGalleryImage(index: number) {
-    setForm((current) => {
-      const images = current.images.filter((_, i) => i !== index);
+  async function removeGalleryImage(index: number) {
+    if (uploading || saving || deletingImage) return;
 
-      return {
-        ...current,
-        images,
-        image: images[0] || ""
-      };
-    });
+    const url = form.images[index];
+
+    if (!url) return;
+
+    setError("");
+    setMessage("");
+
+    // Existing saved images are removed from MongoDB
+    // first. The backend then safely cleans ImageKit.
+    if (!newImageUploads.current.has(url)) {
+      setForm(current => {
+        const images = current.images.filter(
+          image => image !== url
+        );
+
+        return {
+          ...current,
+          images,
+          image: images[0] || ""
+        };
+      });
+
+      setMessage(
+        "Image removed from gallery. Save the product " +
+        "to update ImageKit storage."
+      );
+      return;
+    }
+
+    // Newly uploaded, unsaved image: delete the cloud
+    // asset immediately through the authenticated API.
+    setDeletingImage(true);
+
+    try {
+      const response = await fetch(
+        `${API}/admin/uploads/product-image`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (response.status === 409) {
+          // It may already be referenced by a saved
+          // product. Retain cloud file until product save.
+          newImageUploads.current.delete(url);
+
+          setForm(current => {
+            const images = current.images.filter(
+              image => image !== url
+            );
+
+            return {
+              ...current,
+              images,
+              image: images[0] || ""
+            };
+          });
+
+          setMessage(
+            "Image removed from gallery. Save the " +
+            "product to complete cloud cleanup."
+          );
+          return;
+        }
+
+        throw new Error(
+          result.message || "ImageKit deletion failed"
+        );
+      }
+
+      newImageUploads.current.delete(url);
+
+      setForm(current => {
+        const images = current.images.filter(
+          image => image !== url
+        );
+
+        return {
+          ...current,
+          images,
+          image: images[0] || ""
+        };
+      });
+
+      setMessage(
+        "Image removed from gallery and ImageKit."
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete cloud image"
+      );
+    } finally {
+      setDeletingImage(false);
+    }
   }
 
   function moveGalleryImage(index: number, direction: -1 | 1) {
@@ -344,6 +556,12 @@ export default function AdminProductsPage() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (deletingImage) {
+      setError("Wait until image deletion finishes.");
+      return;
+    }
+
     setSaving(true);
     setError("");
     setMessage("");
@@ -374,10 +592,13 @@ export default function AdminProductsPage() {
         }
       );
 
+      newImageUploads.current.clear();
+
       setMessage(editing ? "Product updated successfully." : "Product created successfully.");
       setEditing(null);
       setForm(empty);
       await load();
+      setEditorOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -385,8 +606,88 @@ export default function AdminProductsPage() {
     }
   }
 
+
+  const inventoryFiltered = products
+    .filter(product => {
+      const term = productSearch.trim().toLowerCase();
+
+      const searchable = [
+        product.name,
+        product.sku,
+        product.slug,
+        product.categorySlug
+      ].join(" ").toLowerCase();
+
+      return (
+        (!term || searchable.includes(term)) &&
+        (
+          productCategory === "all" ||
+          product.categorySlug === productCategory
+        ) &&
+        (
+          productStatus === "all" ||
+          product.status === productStatus
+        ) &&
+        (
+          productStock === "all" ||
+          (
+            productStock === "available" &&
+            product.stockQuantity > 0
+          ) ||
+          (
+            productStock === "empty" &&
+            product.stockQuantity <= 0
+          )
+        )
+      );
+    })
+    .sort((a, b) => {
+      if (productSort === "name") {
+        return a.name.localeCompare(b.name);
+      }
+
+      if (productSort === "price-low") {
+        return a.price - b.price;
+      }
+
+      if (productSort === "price-high") {
+        return b.price - a.price;
+      }
+
+      return 0;
+    });
+
+  const inventoryPages = Math.max(
+    1,
+    Math.ceil(inventoryFiltered.length / productPageSize)
+  );
+
+  const safeProductPage = Math.min(
+    productPage,
+    inventoryPages
+  );
+
+  const inventoryVisible = inventoryFiltered.slice(
+    (safeProductPage - 1) * productPageSize,
+    safeProductPage * productPageSize
+  );
+
+  function clearProductFilters() {
+    setProductSearch("");
+    setProductCategory("all");
+    setProductStatus("all");
+    setProductStock("all");
+    setProductSort("newest");
+    setProductPage(1);
+  }
+
   return (
-    <main className="nma-manage">
+    <AdminWorkspace
+      title="Admin Dashboard"
+      subtitle="Manage products, orders and store operations."
+    >
+      <div className="nrv-product-page">
+        <main className="nma-manage">
       <div className="nma-manage-container">
         <div className="nma-manage-top">
           <Link href="/admin/dashboard">
@@ -401,7 +702,10 @@ export default function AdminProductsPage() {
             <h1>Manage Products</h1>
             <p>Control products, pricing, stock and publication status.</p>
           </div>
-          <button type="button" onClick={reset}>
+          <button
+            type="button"
+            onClick={() => void finishEditor("new")}
+          >
             <Plus size={17} /> New Product
           </button>
         </div>
@@ -409,9 +713,36 @@ export default function AdminProductsPage() {
         {error && <p className="nma-manage-error" role="alert">{error}</p>}
         {message && <p className="nma-manage-success" role="status">{message}</p>}
 
-        <div className="nma-manage-layout">
-          <section className="nma-manage-panel" id="product-form">
-            <h2>{editing ? "Edit Product" : "Add New Product"}</h2>
+        <div className={`nma-manage-layout ${
+          editorOpen
+            ? "nrv-editor-open"
+            : "nrv-inventory-open"
+        }`}>
+          <section
+            className="nma-manage-panel nrv-product-editor"
+            id="product-form"
+          >
+            <div className="nrv-editor-heading">
+              <div>
+                <h2>
+                  {editing ? "Edit Product" : "Add New Product"}
+                </h2>
+                <p>
+                  Manage product details, pricing, inventory
+                  and ImageKit product images.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="nrv-editor-close"
+                aria-label="Close product editor"
+                disabled={saving || uploading || deletingImage}
+                onClick={() => void finishEditor("close")}
+              >
+                ×
+              </button>
+            </div>
 
             <form onSubmit={submit} className="nma-manage-form">
               <label>Product Name
@@ -610,51 +941,330 @@ export default function AdminProductsPage() {
                 Featured Product
               </label>
 
-              <button className="nma-save" type="submit" disabled={saving || uploading}>
+              <button className="nma-save" type="submit" disabled={saving || uploading || deletingImage}>
                 <Save size={17}/>
                 {saving ? "Saving..." : editing ? "Update Product" : "Create Product"}
               </button>
 
               {editing && (
-                <button type="button" onClick={reset}>
+                <button
+                  type="button"
+                  className="nrv-editor-cancel"
+                  disabled={saving || uploading || deletingImage}
+                  onClick={() => void finishEditor("close")}
+                >
                   Cancel Editing
                 </button>
               )}
             </form>
           </section>
 
-          <section className="nma-manage-panel">
-            <div className="nma-manage-list-head">
-              <h2>Product Inventory ({products.length})</h2>
-              <button type="button" onClick={() => void load()}>
+          <section
+            className="nma-manage-panel nrv-product-inventory"
+          >
+            <div className="nvi-head">
+              <div>
+                <span className="nvi-kicker">
+                  CATALOG MANAGEMENT
+                </span>
+                <h2>Product Inventory</h2>
+                <p>
+                  Manage your products, pricing,
+                  stock and publication status.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="nvi-refresh"
+                onClick={() => void load()}
+                aria-label="Refresh products"
+              >
                 <RefreshCw size={17}/>
+                Refresh
               </button>
             </div>
 
-            {loading ? <p>Loading products...</p> :
-              products.length === 0 ? <p>No products found.</p> :
-              <div className="nma-product-list">
-                {products.map((product) => (
-                  <article key={product._id} className="nma-product-row">
-                    <div>
-                      <strong>{product.name}</strong>
-                      <small>{product.sku} · {product.categorySlug}</small>
-                      <span>
-                        ৳{product.price.toLocaleString("en-BD")}
-                        {" · "}Stock {product.stockQuantity}
-                        {" · "}{product.status}
-                      </span>
-                    </div>
-                    <button type="button" onClick={() => startEdit(product)}>
-                      Edit
-                    </button>
-                  </article>
-                ))}
+            <div className="nvi-stats">
+              <div className="nvi-stat">
+                <span>Total Products</span>
+                <strong>{products.length}</strong>
               </div>
-            }
+
+              <div className="nvi-stat">
+                <span>Active Products</span>
+                <strong>
+                  {products.filter(
+                    p => p.status === "active"
+                  ).length}
+                </strong>
+              </div>
+
+              <div className="nvi-stat">
+                <span>Out of Stock</span>
+                <strong>
+                  {products.filter(
+                    p => p.stockQuantity <= 0
+                  ).length}
+                </strong>
+              </div>
+
+              <div className="nvi-stat">
+                <span>Draft Products</span>
+                <strong>
+                  {products.filter(
+                    p => p.status === "draft"
+                  ).length}
+                </strong>
+              </div>
+            </div>
+
+            <div className="nvi-filters">
+              <input
+                type="search"
+                aria-label="Search products"
+                placeholder="Search products by name, SKU or category..."
+                value={productSearch}
+                onChange={event => {
+                  setProductSearch(event.target.value);
+                  setProductPage(1);
+                }}
+              />
+
+              <div className="nvi-filter-controls">
+                <select
+                  aria-label="Category"
+                  value={productCategory}
+                  onChange={event => {
+                    setProductCategory(event.target.value);
+                    setProductPage(1);
+                  }}
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map(category => (
+                    <option
+                      key={category._id}
+                      value={category.slug}
+                    >
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Publication status"
+                  value={productStatus}
+                  onChange={event => {
+                    setProductStatus(event.target.value);
+                    setProductPage(1);
+                  }}
+                >
+                  <option value="all">All Status</option>
+                  <option value="active">Active</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
+                </select>
+
+                <select
+                  aria-label="Stock status"
+                  value={productStock}
+                  onChange={event => {
+                    setProductStock(event.target.value);
+                    setProductPage(1);
+                  }}
+                >
+                  <option value="all">All Stock</option>
+                  <option value="available">In Stock</option>
+                  <option value="empty">Out of Stock</option>
+                </select>
+
+                <select
+                  aria-label="Sort products"
+                  value={productSort}
+                  onChange={event => {
+                    setProductSort(event.target.value);
+                    setProductPage(1);
+                  }}
+                >
+                  <option value="newest">Default Order</option>
+                  <option value="name">Name A-Z</option>
+                  <option value="price-low">Price Low-High</option>
+                  <option value="price-high">Price High-Low</option>
+                </select>
+
+                <button
+                  type="button"
+                  className="nvi-reset"
+                  onClick={clearProductFilters}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div className="nvi-table-wrapper">
+              <table className="nvi-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan={7} className="nvi-empty">
+                        Loading products...
+                      </td>
+                    </tr>
+                  ) : inventoryVisible.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="nvi-empty">
+                        No matching products found.
+                      </td>
+                    </tr>
+                  ) : (
+                    inventoryVisible.map(product => (
+                      <tr key={product._id}>
+                        <td>
+                          <div className="nvi-product">
+                            <div className="nvi-image">
+                              {product.images?.[0] ? (
+                                <Image
+                                  src={product.images[0]}
+                                  alt={product.name}
+                                  width={56}
+                                  height={56}
+                                  unoptimized
+                                />
+                              ) : (
+                                <span>📦</span>
+                              )}
+                            </div>
+
+                            <div className="nvi-product-details">
+                              <strong>{product.name}</strong>
+                              <small>{product.slug}</small>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <span className="nvi-sku">
+                            {product.sku}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span className="nvi-category">
+                            {categories.find(
+                              c => c.slug === product.categorySlug
+                            )?.name || product.categorySlug}
+                          </span>
+                        </td>
+
+                        <td>
+                          <strong className="nvi-price">
+                            ৳{product.price.toLocaleString("en-BD")}
+                          </strong>
+                        </td>
+
+                        <td>
+                          <span className={
+                            product.stockQuantity > 0
+                              ? "nvi-stock available"
+                              : "nvi-stock empty"
+                          }>
+                            {product.stockQuantity > 0
+                              ? `${product.stockQuantity} Available`
+                              : "Out of Stock"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span className={
+                            `nvi-status ${product.status}`
+                          }>
+                            {product.status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            type="button"
+                            className="nvi-edit"
+                            onClick={() => startEdit(product)}
+                          >
+                            Edit
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="nvi-footer">
+              <span>
+                Showing {inventoryVisible.length} of{" "}
+                {inventoryFiltered.length} matching products
+              </span>
+
+              <div className="nvi-pages">
+                <select
+                  aria-label="Products per page"
+                  value={productPageSize}
+                  onChange={event => {
+                    setProductPageSize(
+                      Number(event.target.value)
+                    );
+                    setProductPage(1);
+                  }}
+                >
+                  <option value={10}>10 per page</option>
+                  <option value={20}>20 per page</option>
+                  <option value={50}>50 per page</option>
+                </select>
+
+                <button
+                  type="button"
+                  disabled={safeProductPage <= 1}
+                  onClick={() =>
+                    setProductPage(safeProductPage - 1)
+                  }
+                >
+                  Previous
+                </button>
+
+                <span>
+                  {safeProductPage} / {inventoryPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={
+                    safeProductPage >= inventoryPages
+                  }
+                  onClick={() =>
+                    setProductPage(safeProductPage + 1)
+                  }
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </section>
         </div>
       </div>
     </main>
+      </div>
+    </AdminWorkspace>
   );
 }

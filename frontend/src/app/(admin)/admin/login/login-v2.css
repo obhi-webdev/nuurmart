@@ -1,0 +1,498 @@
+/* NUURMART PREMIUM ADMIN LOGIN V2 */
+
+.nlogin2 {
+  --nl-navy: #101a30;
+  --nl-orange: #f59a0b;
+  --nl-muted: #8290a5;
+  min-height: 100dvh;
+  background: #edf1f6;
+  color: #182338;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+
+.nlogin2 *,
+.nlogin2 *::before,
+.nlogin2 *::after {
+  box-sizing: border-box;
+}
+
+.nlogin2-shell {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+  width: min(1120px, 100%);
+  min-height: 650px;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 25px 85px rgba(16, 26, 48, .10);
+}
+
+/* LEFT BRAND PANEL */
+
+.nlogin2-story {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  padding: 37px 42px 29px;
+  background: linear-gradient(
+    150deg,
+    #101a30 0%,
+    #16253b 67%,
+    #1c3441 100%
+  );
+  color: #fff;
+}
+
+.nlogin2-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  color: #fff;
+  text-decoration: none;
+  z-index: 1;
+}
+
+.nlogin2-brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  color: #f59a0b;
+  background: #fff;
+}
+
+.nlogin2-brand strong {
+  display: block;
+  color: #fff;
+  font-weight: 850;
+  font-size: 23px;
+  letter-spacing: -.05em;
+}
+
+.nlogin2-brand small {
+  display: block;
+  margin-top: 2px;
+  color: #aebbd0;
+  font-size: 9px;
+  letter-spacing: .17em;
+}
+
+.nlogin2-story-content {
+  position: relative;
+  z-index: 1;
+  margin: auto 0;
+  padding: 50px 0;
+}
+
+.nlogin2-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #eab45b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.nlogin2-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59a0b;
+}
+
+.nlogin2-story-content h1 {
+  margin: 23px 0 18px;
+  font-size: clamp(35px, 3.5vw, 49px);
+  font-weight: 820;
+  line-height: 1.16;
+  letter-spacing: -.055em;
+  color: #fff;
+}
+
+.nlogin2-story-content h1 em {
+  color: #f7b343;
+  font-style: normal;
+}
+
+.nlogin2-story-content > p {
+  margin: 0;
+  max-width: 365px;
+  color: #b5c3d5;
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.nlogin2-features {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 37px;
+}
+
+.nlogin2-features > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nlogin2-features > div > span:first-child {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #f5a52c;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 11px;
+}
+
+.nlogin2-features strong {
+  display: block;
+  font-size: 12px;
+  color: #fff;
+  font-weight: 750;
+}
+
+.nlogin2-features small {
+  display: block;
+  margin-top: 5px;
+  color: #9aaabe;
+  font-size: 10px;
+}
+
+.nlogin2-story-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #94a6bd;
+  font-size: 10px;
+}
+
+.nlogin2-glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(7px);
+}
+
+.nlogin2-glow-one {
+  width: 300px;
+  height: 300px;
+  right: -190px;
+  top: 70px;
+  border: 55px solid rgba(245,154,11,.045);
+}
+
+.nlogin2-glow-two {
+  width: 320px;
+  height: 320px;
+  bottom: -250px;
+  left: -170px;
+  background: rgba(245,154,11,.045);
+}
+
+/* RIGHT LOGIN PANEL */
+
+.nlogin2-access {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 35px 40px 27px;
+  background: #fff;
+}
+
+.nlogin2-access-top,
+.nlogin2-access-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.nlogin2-access-top > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8d9aae;
+  font-weight: 750;
+  letter-spacing: .07em;
+}
+
+.nlogin2-access-top a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #324158;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nlogin2-form-wrap {
+  width: min(390px, 100%);
+  margin: auto;
+  padding: 48px 0;
+}
+
+.nlogin2-form-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff2de;
+  color: #dc840c;
+  margin-bottom: 25px;
+}
+
+.nlogin2-form-overline {
+  display: block;
+  margin-bottom: 10px;
+  color: #d88310;
+  font-size: 10px;
+  letter-spacing: .14em;
+  font-weight: 800;
+}
+
+.nlogin2-form-wrap h2 {
+  margin: 0 0 10px;
+  font-size: clamp(29px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 850;
+  letter-spacing: -.05em;
+  color: #182338;
+}
+
+.nlogin2-form-subtitle {
+  margin: 0 0 31px;
+  color: #8793a4;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.nlogin2-form-wrap form {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.nlogin2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nlogin2-field label {
+  color: #2c3b52;
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.nlogin2-field > input,
+.nlogin2-password-wrap {
+  height: 48px;
+  border: 1px solid #e0e5ed;
+  border-radius: 9px;
+  background: #fbfcfe;
+  overflow: hidden;
+}
+
+.nlogin2-field > input {
+  width: 100%;
+  padding: 0 14px;
+  outline: none;
+  color: #17243a;
+  font-size: 13px;
+}
+
+.nlogin2-password-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.nlogin2-password-wrap input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0 14px;
+  background: transparent;
+  color: #17243a;
+  font-size: 13px;
+}
+
+.nlogin2-field > input:focus,
+.nlogin2-password-wrap:focus-within {
+  border-color: #f59a0b;
+  box-shadow: 0 0 0 3px rgba(245,154,11,.13);
+}
+
+.nlogin2-field input::placeholder {
+  color: #a5afbd;
+}
+
+.nlogin2-password-toggle {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #8593a5;
+  cursor: pointer;
+  padding: 13px 14px;
+  display: grid;
+  place-items: center;
+}
+
+.nlogin2-submit {
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #f59a0b;
+  color: #141e30;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.nlogin2-submit:hover:not(:disabled) {
+  background: #e98d05;
+  transform: translateY(-1px);
+}
+
+.nlogin2-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.nlogin2-error {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  color: #aa3c3c;
+  background: #fff0f0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.nlogin2-security {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 27px;
+  color: #8c99aa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.nlogin2-security svg {
+  flex-shrink: 0;
+  color: #359361;
+}
+
+.nlogin2-access-bottom {
+  color: #a0acba;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .nlogin2 {
+    padding: 15px;
+  }
+
+  .nlogin2-shell {
+    grid-template-columns: 1fr;
+    width: min(540px,100%);
+  }
+
+  .nlogin2-story {
+    padding: 25px;
+    min-height: 180px;
+  }
+
+  .nlogin2-story-content {
+    padding: 25px 0 0;
+  }
+
+  .nlogin2-story-content h1 {
+    margin: 14px 0 0;
+    font-size: 29px;
+  }
+
+  .nlogin2-story-content > p,
+  .nlogin2-features,
+  .nlogin2-story-footer {
+    display: none;
+  }
+
+  .nlogin2-access {
+    padding: 25px;
+  }
+
+  .nlogin2-form-wrap {
+    padding: 39px 0 45px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nlogin2 {
+    padding: 0;
+    align-items: stretch;
+    background: #fff;
+  }
+
+  .nlogin2-shell {
+    border-radius: 0;
+    min-height: 100dvh;
+    box-shadow: none;
+  }
+
+  .nlogin2-story {
+    min-height: 165px;
+    padding: 22px;
+  }
+
+  .nlogin2-story-content h1 {
+    font-size: 26px;
+  }
+
+  .nlogin2-access {
+    padding: 23px 22px;
+  }
+
+  .nlogin2-form-wrap {
+    padding: 40px 0;
+  }
+
+  .nlogin2-access-top > span {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nlogin2-submit {
+    transition: none;
+  }
+}

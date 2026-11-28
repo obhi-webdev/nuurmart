@@ -1,173 +1,247 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import {
-  BarChart3, Boxes, ChevronRight, LayoutDashboard,
-  Leaf, LogOut, Package, Settings, ShoppingBag,
-  Tag, Users
+  ArrowRight,
+  Boxes,
+  CheckCircle2,
+  CircleAlert,
+  Package,
+  RefreshCw,
+  ShoppingBag,
+  Tag
 } from "lucide-react";
-import {
-  adminMe, adminLogout, type AdminUser
-} from "@/services/admin-api";
+import { AdminWorkspace } from "../AdminWorkspace";
 
-const modules = [
-  { name: "Products", icon: Package, info: "Catalog management", status: "Upcoming" },
-  { name: "Categories", icon: Tag, info: "Organize collections", status: "Upcoming" },
-  { name: "Orders", icon: ShoppingBag, info: "Track customer orders", status: "Upcoming" },
-  { name: "Customers", icon: Users, info: "Customer management", status: "Upcoming" },
-  { name: "Inventory", icon: Boxes, info: "Stock and availability", status: "Upcoming" },
-  { name: "Analytics", icon: BarChart3, info: "Sales and performance", status: "Upcoming" },
-];
+const API = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:5001/api"
+).replace(/\/$/, "");
+
+type Product = {
+  status: string;
+  stockQuantity: number;
+  trackInventory?: boolean;
+};
+
+type Category = {
+  _id: string;
+};
+
+type Order = {
+  _id: string;
+  status: string;
+  total: number;
+};
+
+type Summary = {
+  products: number;
+  active: number;
+  drafts: number;
+  outOfStock: number;
+  categories: number;
+  recentOrders: number;
+};
+
+const initial: Summary = {
+  products: 0,
+  active: 0,
+  drafts: 0,
+  outOfStock: 0,
+  categories: 0,
+  recentOrders: 0
+};
+
+async function getList<T>(path: string): Promise<T[]> {
+  const response = await fetch(`${API}${path}`, {
+    credentials: "include",
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(`Cannot load ${path}`);
+  }
+
+  const result = await response.json();
+
+  if (!result.success || !Array.isArray(result.data)) {
+    throw new Error("Unexpected admin API response");
+  }
+
+  return result.data as T[];
+}
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
-  const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [checking, setChecking] = useState(true);
-  const [signingOut, setSigningOut] = useState(false);
+  const [summary, setSummary] = useState(initial);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    let active = true;
-
-    adminMe()
-      .then((user) => {
-        if (active) setAdmin(user);
-      })
-      .catch(() => {
-        if (active) router.replace("/admin/login");
-      })
-      .finally(() => {
-        if (active) setChecking(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  async function logout() {
-    setSigningOut(true);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
     try {
-      await adminLogout();
-      router.replace("/admin/login");
-    } catch {
-      setSigningOut(false);
-      window.alert("Sign out failed. Please try again.");
-    }
-  }
+      const [products, categories, orders] =
+        await Promise.all([
+          getList<Product>("/admin/products"),
+          getList<Category>("/admin/categories"),
+          getList<Order>("/admin/orders")
+        ]);
 
-  if (checking || !admin) {
-    return (
-      <div className="nma-loading" role="status">
-        <Leaf size={30} />
-        Verifying administrator session...
-      </div>
-    );
-  }
+      setSummary({
+        products: products.length,
+        active: products.filter(
+          p => p.status === "active"
+        ).length,
+        drafts: products.filter(
+          p => p.status === "draft"
+        ).length,
+        outOfStock: products.filter(
+          p =>
+            p.status === "active" &&
+            p.trackInventory !== false &&
+            p.stockQuantity <= 0
+        ).length,
+        categories: categories.length,
+        recentOrders: orders.length
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load dashboard"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const metrics = [
+    {
+      title: "Products",
+      value: summary.products,
+      icon: Package
+    },
+    {
+      title: "Active Products",
+      value: summary.active,
+      icon: CheckCircle2
+    },
+    {
+      title: "Draft Products",
+      value: summary.drafts,
+      icon: Boxes
+    },
+    {
+      title: "Out of Stock",
+      value: summary.outOfStock,
+      icon: CircleAlert
+    },
+    {
+      title: "Categories",
+      value: summary.categories,
+      icon: Tag
+    },
+    {
+      title: "Recent Orders (up to 100)",
+      value: summary.recentOrders,
+      icon: ShoppingBag
+    }
+  ];
 
   return (
-    <div className="nma-dashboard">
-      <aside className="nma-sidebar">
-        <Link href="/admin/dashboard" className="nma-side-logo">
-          <Leaf size={27} />
-          NUURMART
-        </Link>
-
-        <span className="nma-sidebar-caption">ADMIN WORKSPACE</span>
-
-        <div className="nma-side-active">
-          <LayoutDashboard size={19} />
-          Overview
+    <AdminWorkspace
+      title="Admin Dashboard"
+      subtitle="Manage products, orders and store operations."
+    >
+      <div className="nrv-page-title">
+        <div>
+          <h2>Store Overview</h2>
+          <p>
+            Your latest available catalog and order data.
+          </p>
         </div>
 
-        <div className="nma-sidebar-divider" />
-
-        <p className="nma-side-note">
-          Product management and operational modules will be
-          enabled in the next development phase.
-        </p>
-
-        <div className="nma-side-bottom">
-          <Settings size={18} />
-          <span>Admin Foundation V1</span>
-        </div>
-      </aside>
-
-      <div className="nma-dashboard-main">
-        <header className="nma-dashboard-header">
-          <div>
-            <span className="nma-overline">NUURMART / ADMIN</span>
-            <h1>Overview</h1>
-          </div>
-
-          <div className="nma-admin-actions">
-            <span>{admin.name}</span>
-            <button onClick={logout} disabled={signingOut}>
-              <LogOut size={17} />
-              {signingOut ? "Signing out..." : "Sign out"}
-            </button>
-          </div>
-        </header>
-
-        <div className="nma-dashboard-content">
-          <div className="nma-welcome">
-            <div>
-              <span className="nma-overline">ADMINISTRATION CENTER</span>
-              <h2>Welcome to NuurMart.</h2>
-              <p>
-                Your secure administration workspace is ready.
-                Business modules will appear here as they are implemented.
-              </p>
-            </div>
-            <Leaf size={75} strokeWidth={.8} />
-          </div>
-
-          <div className="nma-modules-header">
-            <div>
-              <span className="nma-overline">STORE OPERATIONS</span>
-              <h2>Management Modules</h2>
-            </div>
-            <span>6 PLANNED MODULES</span>
-          </div>
-
-          <div className="nma-modules">
-            {modules.map((item) => (
-              <article className="nma-module" key={item.name}>
-                <div className="nma-module-icon">
-                  <item.icon size={22} />
-                </div>
-                <h3>{item.name}</h3>
-                <p>{item.info}</p>
-                <div>
-                  {(item.name === "Products" || item.name === "Categories" || item.name === "Orders") ? (
-                    <Link href={
-                      item.name === "Products"
-                        ? "/admin/products"
-                        : item.name === "Orders"
-                          ? "/admin/orders"
-                          : "/admin/categories"
-                    }>
-                      Open Manager <ChevronRight size={17}/>
-                    </Link>
-                  ) : (
-                    <>
-                      <span>{item.status}</span>
-                      <ChevronRight size={17}/>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="nma-security-status">
-            <Leaf size={20} />
-            Signed in as {admin.email} · {admin.role}
-          </div>
-        </div>
+        <button
+          type="button"
+          className="nrv-orange-button"
+          onClick={() => void load()}
+          disabled={loading}
+        >
+          <RefreshCw size={16}/>
+          Refresh
+        </button>
       </div>
-    </div>
+
+      {error && (
+        <p className="nrv-error" role="alert">{error}</p>
+      )}
+
+      <div className="nrv-stat-grid nrv-dashboard-stats">
+        {metrics.map(metric => (
+          <article className="nrv-stat" key={metric.title}>
+            <span className="nrv-stat-icon">
+              <metric.icon size={20}/>
+            </span>
+            <p>{metric.title}</p>
+            <strong>
+              {loading || error
+                ? "—"
+                : metric.value.toLocaleString("en-BD")}
+            </strong>
+          </article>
+        ))}
+      </div>
+
+      <section className="nrv-panel nrv-management">
+        <div className="nrv-panel-title">
+          <h3>Management Center</h3>
+          <p>Open the tools available in NuurMart.</p>
+        </div>
+
+        <div className="nrv-management-grid">
+          {[
+            {
+              title: "Products & ImageKit",
+              href: "/admin/products",
+              icon: Package
+            },
+            {
+              title: "Categories",
+              href: "/admin/categories",
+              icon: Tag
+            },
+            {
+              title: "Orders",
+              href: "/admin/orders",
+              icon: ShoppingBag
+            }
+          ].map(item => (
+            <Link
+              href={item.href}
+              key={item.href}
+              className="nrv-manager"
+            >
+              <item.icon size={24}/>
+              <strong>{item.title}</strong>
+              <span>
+                Open Manager <ArrowRight size={15}/>
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <p className="nrv-data-note">
+          Current admin APIs return up to 500 products
+          and up to 100 recent orders.
+          These metrics are based on returned records.
+        </p>
+      </section>
+    </AdminWorkspace>
   );
 }
