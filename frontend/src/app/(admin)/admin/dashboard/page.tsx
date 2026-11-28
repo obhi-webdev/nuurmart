@@ -1,28 +1,30 @@
 "use client";
 
-import Link from "next/link";
+// NUURMART_EVERYTHING_DASHBOARD_V1
+
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
+  BarChart3,
   Boxes,
-  CheckCircle2,
-  CircleAlert,
+  Eye,
   Package,
   RefreshCw,
   ShoppingBag,
-  Tag
+  Users
 } from "lucide-react";
 import { AdminWorkspace } from "../AdminWorkspace";
 
 const API = (
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5001/api"
+  "/api"
 ).replace(/\/$/, "");
 
 type Product = {
+  _id: string;
   status: string;
   stockQuantity: number;
-  trackInventory?: boolean;
 };
 
 type Category = {
@@ -35,77 +37,144 @@ type Order = {
   total: number;
 };
 
-type Summary = {
-  products: number;
-  active: number;
-  drafts: number;
-  outOfStock: number;
-  categories: number;
-  recentOrders: number;
+type Data = {
+  products: Product[];
+  categories: Category[];
+  orders: Order[];
 };
 
-const initial: Summary = {
-  products: 0,
-  active: 0,
-  drafts: 0,
-  outOfStock: 0,
-  categories: 0,
-  recentOrders: 0
-};
+async function loadList<T>(endpoint: string): Promise<T[]> {
+  const response = await fetch(
+    `${API}${endpoint}`,
+    {
+      credentials: "include",
+      cache: "no-store"
+    }
+  );
 
-async function getList<T>(path: string): Promise<T[]> {
-  const response = await fetch(`${API}${path}`, {
-    credentials: "include",
-    cache: "no-store"
-  });
+  if (response.status === 401) {
+    throw new Error("Admin session expired. Please sign in again.");
+  }
 
   if (!response.ok) {
-    throw new Error(`Cannot load ${path}`);
+    throw new Error(`Unable to load ${endpoint}`);
   }
 
   const result = await response.json();
 
   if (!result.success || !Array.isArray(result.data)) {
-    throw new Error("Unexpected admin API response");
+    throw new Error(`Invalid API response: ${endpoint}`);
   }
 
   return result.data as T[];
 }
 
+
+type DailyAnalytics = {
+  date: string;
+  pageViews: number;
+  productViews: number;
+};
+
+type TrafficOverview = {
+  days: number;
+  pageViews: number;
+  uniqueVisitors: number;
+  productViews: number;
+  daily: DailyAnalytics[];
+};
+
 export default function AdminDashboardPage() {
-  const [summary, setSummary] = useState(initial);
+  const [data, setData] = useState<Data>({
+    products: [],
+    categories: [],
+    orders: []
+  });
+
   const [loading, setLoading] = useState(true);
+
+  // NUURMART_ANALYTICS_V2_FIXED
+  const [trafficDays, setTrafficDays] = useState(7);
+  const [trafficRefresh, setTrafficRefresh] = useState(0);
+
+  const [traffic, setTraffic] =
+    useState<TrafficOverview | null>(null);
+
+  const [trafficLoading, setTrafficLoading] =
+    useState(true);
+
+  const [trafficError, setTrafficError] =
+    useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadTraffic() {
+      setTrafficLoading(true);
+      setTrafficError("");
+
+      try {
+        const response = await fetch(
+          `${API}/admin/analytics/overview?days=${trafficDays}`,
+          {
+            credentials: "include",
+            cache: "no-store"
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Analytics unavailable"
+          );
+        }
+
+        if (active) {
+          setTraffic(result.data as TrafficOverview);
+        }
+      } catch (error) {
+        if (active) {
+          setTraffic(null);
+          setTrafficError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load analytics"
+          );
+        }
+      } finally {
+        if (active) setTrafficLoading(false);
+      }
+    }
+
+    void loadTraffic();
+
+    return () => {
+      active = false;
+    };
+  }, [trafficDays, trafficRefresh]);
+
+  const maxViews = Math.max(
+    1,
+    ...(traffic?.daily.map(day => day.pageViews) ?? [])
+  );
+
+
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
       const [products, categories, orders] =
         await Promise.all([
-          getList<Product>("/admin/products"),
-          getList<Category>("/admin/categories"),
-          getList<Order>("/admin/orders")
+          loadList<Product>("/admin/products"),
+          loadList<Category>("/admin/categories"),
+          loadList<Order>("/admin/orders")
         ]);
 
-      setSummary({
-        products: products.length,
-        active: products.filter(
-          p => p.status === "active"
-        ).length,
-        drafts: products.filter(
-          p => p.status === "draft"
-        ).length,
-        outOfStock: products.filter(
-          p =>
-            p.status === "active" &&
-            p.trackInventory !== false &&
-            p.stockQuantity <= 0
-        ).length,
-        categories: categories.length,
-        recentOrders: orders.length
-      });
+      setData({ products, categories, orders });
     } catch (err) {
       setError(
         err instanceof Error
@@ -118,130 +187,286 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void refresh();
+  }, [refresh]);
 
-  const metrics = [
+  const activeProducts = data.products.filter(
+    p => p.status === "active"
+  ).length;
+
+  const outOfStock = data.products.filter(
+    p => p.status === "active" &&
+      p.stockQuantity <= 0
+  ).length;
+
+  const pendingOrders = data.orders.filter(
+    o => o.status === "pending"
+  ).length;
+
+  const cards = [
     {
-      title: "Products",
-      value: summary.products,
+      name: "Products Loaded",
+      count: data.products.length,
       icon: Package
     },
     {
-      title: "Active Products",
-      value: summary.active,
-      icon: CheckCircle2
-    },
-    {
-      title: "Draft Products",
-      value: summary.drafts,
+      name: "Active Products",
+      count: activeProducts,
       icon: Boxes
     },
     {
-      title: "Out of Stock",
-      value: summary.outOfStock,
-      icon: CircleAlert
-    },
-    {
-      title: "Categories",
-      value: summary.categories,
-      icon: Tag
-    },
-    {
-      title: "Recent Orders (up to 100)",
-      value: summary.recentOrders,
+      name: "Recent Orders Loaded",
+      count: data.orders.length,
       icon: ShoppingBag
     }
   ];
 
   return (
     <AdminWorkspace
-      title="Admin Dashboard"
-      subtitle="Manage products, orders and store operations."
+      title="Dashboard Overview"
+      subtitle="Manage your NuurMart store."
     >
-      <div className="nrv-page-title">
-        <div>
-          <h2>Store Overview</h2>
-          <p>
-            Your latest available catalog and order data.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="nrv-orange-button"
-          onClick={() => void load()}
-          disabled={loading}
-        >
-          <RefreshCw size={16}/>
-          Refresh
-        </button>
-      </div>
-
-      {error && (
-        <p className="nrv-error" role="alert">{error}</p>
-      )}
-
-      <div className="nrv-stat-grid nrv-dashboard-stats">
-        {metrics.map(metric => (
-          <article className="nrv-stat" key={metric.title}>
-            <span className="nrv-stat-icon">
-              <metric.icon size={20}/>
-            </span>
-            <p>{metric.title}</p>
-            <strong>
-              {loading || error
-                ? "—"
-                : metric.value.toLocaleString("en-BD")}
-            </strong>
-          </article>
-        ))}
-      </div>
-
-      <section className="nrv-panel nrv-management">
-        <div className="nrv-panel-title">
-          <h3>Management Center</h3>
-          <p>Open the tools available in NuurMart.</p>
-        </div>
-
-        <div className="nrv-management-grid">
-          {[
-            {
-              title: "Products & ImageKit",
-              href: "/admin/products",
-              icon: Package
-            },
-            {
-              title: "Categories",
-              href: "/admin/categories",
-              icon: Tag
-            },
-            {
-              title: "Orders",
-              href: "/admin/orders",
-              icon: ShoppingBag
-            }
-          ].map(item => (
-            <Link
-              href={item.href}
-              key={item.href}
-              className="nrv-manager"
+      <div className="nex-overview">
+        <div className="nex-page-heading">
+          <span className="nex-eyebrow">
+            NUURMART / OVERVIEW
+          </span>
+          <div className="nex-heading-row">
+            <div>
+              <h1>Dashboard Overview</h1>
+              <p>
+                Manage your NuurMart online store.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="nex-refresh"
+              disabled={loading}
+              onClick={() => {
+                void refresh();
+                setTrafficRefresh(value => value + 1);
+              }}
             >
-              <item.icon size={24}/>
-              <strong>{item.title}</strong>
-              <span>
-                Open Manager <ArrowRight size={15}/>
-              </span>
-            </Link>
-          ))}
+              <RefreshCw size={16}/>
+              Refresh
+            </button>
+          </div>
         </div>
 
-        <p className="nrv-data-note">
-          Current admin APIs return up to 500 products
-          and up to 100 recent orders.
-          These metrics are based on returned records.
-        </p>
-      </section>
+        {error && (
+          <p className="nex-error" role="alert">{error}</p>
+        )}
+
+        <section className="nex-section">
+          <div className="nex-section-heading">
+            <div>
+              <span className="nex-eyebrow">
+                REAL WEBSITE TRAFFIC
+              </span>
+              <h2>Website Visitors</h2>
+              <p>
+                NuurMart website analytics from MongoDB.
+              </p>
+            </div>
+
+            <div className="nex-traffic-filter">
+              <button
+                type="button"
+                className={trafficDays === 7 ? "active" : ""}
+                onClick={() => setTrafficDays(7)}
+              >
+                7 Days
+              </button>
+
+              <button
+                type="button"
+                className={trafficDays === 30 ? "active" : ""}
+                onClick={() => setTrafficDays(30)}
+              >
+                30 Days
+              </button>
+            </div>
+          </div>
+
+          {trafficError && (
+            <p className="nex-error" role="alert">
+              {trafficError}
+            </p>
+          )}
+
+          <div className="nex-metric-grid">
+            {[
+              {
+                label: "Page Views",
+                icon: Eye,
+                value: traffic?.pageViews
+              },
+              {
+                label: "Unique Sessions",
+                icon: Users,
+                value: traffic?.uniqueVisitors
+              },
+              {
+                label: "Product Views",
+                icon: Package,
+                value: traffic?.productViews
+              }
+            ].map(item => (
+              <article
+                key={item.label}
+                className="nex-metric-card"
+              >
+                <span className="nex-metric-icon">
+                  <item.icon size={20}/>
+                </span>
+                <strong>
+                  {trafficLoading || !traffic
+                    ? "—"
+                    : item.value?.toLocaleString("en-BD")}
+                </strong>
+                <small>{item.label}</small>
+              </article>
+            ))}
+          </div>
+
+          <div className="nex-chart-card">
+            <div className="nex-chart-title">
+              <h3>Daily Page Views</h3>
+              <span>Last {trafficDays} Days · UTC</span>
+            </div>
+
+            {trafficLoading ? (
+              <div className="nex-traffic-loading">
+                Loading analytics...
+              </div>
+            ) : !traffic ? (
+              <div className="nex-traffic-loading">
+                Analytics unavailable.
+              </div>
+            ) : (
+              <div className="nex-traffic-chart">
+                {traffic.daily.map(day => (
+                  <div
+                    key={day.date}
+                    className="nex-traffic-column"
+                    title={`${day.date}: ${day.pageViews} views`}
+                  >
+                    <div className="nex-traffic-bar-area">
+                      <span>
+                        {day.pageViews > 0
+                          ? day.pageViews
+                          : ""}
+                      </span>
+
+                      <div
+                        className="nex-traffic-bar"
+                        style={{
+                          height: `${
+                            day.pageViews === 0
+                              ? 2
+                              : Math.max(
+                                  5,
+                                  day.pageViews / maxViews * 100
+                                )
+                          }%`
+                        }}
+                      />
+                    </div>
+
+                    <small>
+                      {trafficDays === 7
+                        ? day.date.slice(5)
+                        : day.date.slice(8)}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <p className="nex-caption">
+            Analytics are collected from installation onward.
+            Unique Sessions are anonymous browser-session
+            estimates, not verified individual people.
+            Product views are included in Page Views.
+            Data expires after approximately 90 days.
+          </p>
+        </section>
+
+        <section className="nex-section nex-business-section">
+          <div className="nex-section-heading">
+            <div>
+              <span className="nex-eyebrow">
+                NUURMART INSIGHTS
+              </span>
+              <h2>Store Analytics</h2>
+              <p>
+                Live information from existing admin APIs.
+              </p>
+            </div>
+            <Activity size={23}/>
+          </div>
+
+          <div className="nex-metric-grid">
+            {cards.map(card => (
+              <article
+                key={card.name}
+                className="nex-metric-card"
+              >
+                <span className="nex-metric-icon">
+                  <card.icon size={20}/>
+                </span>
+                <strong>
+                  {loading || error
+                    ? "—"
+                    : card.count.toLocaleString("en-BD")}
+                </strong>
+                <small>{card.name}</small>
+              </article>
+            ))}
+          </div>
+
+          <div className="nex-detail-grid">
+            <article className="nex-detail-card">
+              <span>Active Products Out of Stock</span>
+              <strong>
+                {loading || error ? "—" : outOfStock}
+              </strong>
+              <Link href="/admin/products">
+                Manage Inventory <ArrowRight size={15}/>
+              </Link>
+            </article>
+
+            <article className="nex-detail-card">
+              <span>Pending Orders (Loaded)</span>
+              <strong>
+                {loading || error ? "—" : pendingOrders}
+              </strong>
+              <Link href="/admin/orders">
+                Manage Orders <ArrowRight size={15}/>
+              </Link>
+            </article>
+
+            <article className="nex-detail-card">
+              <span>Categories Loaded</span>
+              <strong>
+                {loading || error
+                  ? "—"
+                  : data.categories.length}
+              </strong>
+              <Link href="/admin/categories">
+                Manage Categories <ArrowRight size={15}/>
+              </Link>
+            </article>
+          </div>
+
+          <p className="nex-caption">
+            Product API currently returns up to 500 records,
+            and Orders API returns up to 100 recent records.
+            These figures are not all-time store totals.
+          </p>
+        </section>
+      </div>
     </AdminWorkspace>
   );
 }

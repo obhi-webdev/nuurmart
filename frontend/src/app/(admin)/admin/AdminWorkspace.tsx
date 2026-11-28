@@ -1,29 +1,35 @@
 "use client";
 
-// NUURMART_ADMIN_REFERENCE_V3
-
+// NUURMART_EVERYTHING_STYLE_V1
 import "./admin-reference-v3.css";
+import "./admin-everything-v1.css";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import {
-  Bell,
+  useEffect,
+  useState,
+  type ReactNode
+} from "react";
+import {
+  BarChart3,
   Boxes,
-  ChartNoAxesCombined,
-  ChevronDown,
+  ChevronLeft,
   ExternalLink,
   LayoutDashboard,
   Leaf,
   LogOut,
+  Menu,
   Package,
   Search,
   Settings,
   ShoppingBag,
   Tag,
-  Truck,
   Users,
-  Wallet
+  X,
+  Image as ImageIcon,
+  TicketPercent,
+  FileText
 } from "lucide-react";
 import {
   adminMe,
@@ -39,9 +45,9 @@ type Props = {
   onSearch?: (value: string) => void;
 };
 
-const navigation = [
+const links = [
   {
-    label: "Dashboard",
+    label: "Overview",
     href: "/admin/dashboard",
     icon: LayoutDashboard
   },
@@ -53,13 +59,23 @@ const navigation = [
   {
     label: "Categories",
     href: "/admin/categories",
-    icon: Tag
+    icon: Boxes
   },
   {
     label: "Orders",
     href: "/admin/orders",
     icon: ShoppingBag
   }
+];
+
+const upcoming = [
+  { label: "Analytics", icon: BarChart3 },
+  { label: "Customers", icon: Users },
+  { label: "Coupons", icon: TicketPercent },
+  { label: "Banners", icon: ImageIcon },
+  { label: "Website Media", icon: ImageIcon },
+  { label: "Landing Pages", icon: FileText },
+  { label: "Settings", icon: Settings }
 ];
 
 export function AdminWorkspace({
@@ -69,195 +85,224 @@ export function AdminWorkspace({
   search,
   onSearch
 }: Props) {
-  const router = useRouter();
   const pathname = usePathname();
+  const router = useRouter();
 
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [checking, setChecking] = useState(true);
-  const [signingOut, setSigningOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    let mounted = true;
 
     adminMe()
       .then(user => {
-        if (active) setAdmin(user);
+        if (mounted) setAdmin(user);
       })
       .catch(() => {
-        if (active) router.replace("/admin/login");
+        if (mounted) router.replace("/admin/login");
       })
       .finally(() => {
-        if (active) setChecking(false);
+        if (mounted) setChecking(false);
       });
 
     return () => {
-      active = false;
+      mounted = false;
     };
   }, [router]);
 
-  async function logout() {
-    setSigningOut(true);
-    setLogoutError("");
+  async function signOut() {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    setError("");
 
     try {
       await adminLogout();
       router.replace("/admin/login");
+      router.refresh();
     } catch {
-      setLogoutError("Unable to sign out.");
-      setSigningOut(false);
+      setError("Sign out failed. Please try again.");
+      setLoggingOut(false);
     }
   }
 
   if (checking || !admin) {
     return (
-      <div className="nrv-loading" role="status">
+      <div className="nex-loading" role="status">
         <Leaf size={25}/>
-        Checking admin session...
+        Checking administrator session...
       </div>
     );
   }
 
   return (
-    <div className="nrv-app">
+    <div className="nex-app">
+      {menuOpen && (
+        <button
+          type="button"
+          className="nex-overlay"
+          aria-label="Close navigation"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
       <aside className={
         menuOpen
-          ? "nrv-sidebar nrv-sidebar-open"
-          : "nrv-sidebar"
+          ? "nex-sidebar nex-sidebar-open"
+          : "nex-sidebar"
       }>
-        <Link href="/admin/dashboard" className="nrv-brand">
-          <span className="nrv-brand-icon">
-            <Leaf size={24}/>
-          </span>
-          <span>
-            <strong>NuurMart</strong>
-            <small>Admin Panel</small>
-          </span>
-        </Link>
-
-        <nav className="nrv-navigation" aria-label="Admin">
+        <div className="nex-brand-area">
           <Link
-            className={
-              pathname === "/admin/dashboard"
-                ? "nrv-side-link active"
-                : "nrv-side-link"
-            }
             href="/admin/dashboard"
+            className="nex-brand"
             onClick={() => setMenuOpen(false)}
           >
-            <LayoutDashboard size={17}/>
-            Dashboard
+            <span className="nex-brand-logo">
+              <Leaf size={24}/>
+            </span>
+            <span>
+              <strong>NuurMart<span className="nex-dot">.</span></strong>
+              <small>STORE ADMINISTRATION</small>
+            </span>
           </Link>
 
-          <details
-            className="nrv-nav-group"
-            open={
-              pathname === "/admin/products" ||
-              pathname === "/admin/categories"
-                ? true
-                : undefined
-            }
+          <button
+            type="button"
+            className="nex-mobile-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close navigation"
           >
-            <summary>
-              <Boxes size={17}/>
-              Catalog
-              <ChevronDown size={15}/>
-            </summary>
-            {navigation.slice(1, 3).map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={
-                  pathname === item.href ? "active" : ""
-                }
-              >
-                <item.icon size={16}/>
-                {item.label}
-              </Link>
-            ))}
-          </details>
+            <X size={19}/>
+          </button>
+        </div>
 
-          <details
-            className="nrv-nav-group"
-            open={pathname === "/admin/orders" ? true : undefined}
+        <nav className="nex-navigation" aria-label="Admin navigation">
+          <p className="nex-nav-label">MANAGEMENT</p>
+
+          <Link
+            href="/admin/dashboard"
+            className={
+              pathname === "/admin/dashboard"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
           >
-            <summary>
-              <ShoppingBag size={17}/>
-              Sales
-              <ChevronDown size={15}/>
-            </summary>
+            <LayoutDashboard size={18}/>
+            Overview
+          </Link>
+
+          <span className="nex-nav-disabled" title="Coming soon">
+            <BarChart3 size={18}/>
+            Analytics
+            <small>SOON</small>
+          </span>
+
+          {links.slice(1).map(link => (
             <Link
-              href="/admin/orders"
+              key={link.href}
+              href={link.href}
               className={
-                pathname === "/admin/orders" ? "active" : ""
+                pathname === link.href
+                  ? "nex-nav-link active"
+                  : "nex-nav-link"
               }
               onClick={() => setMenuOpen(false)}
             >
-              <ShoppingBag size={16}/>
-              Orders
+              <link.icon size={18}/>
+              {link.label}
             </Link>
-            <span>Returns — Not available</span>
-          </details>
+          ))}
 
-          <div className="nrv-side-unavailable">
-            <span><Users size={17}/> Customers</span>
-            <span><Truck size={17}/> Shipping</span>
-            <span><Wallet size={17}/> Payments</span>
-            <span><ChartNoAxesCombined size={17}/> Reports</span>
-            <span><Settings size={17}/> System</span>
-          </div>
+          {upcoming.slice(1).map(link => (
+            <span
+              className="nex-nav-disabled"
+              key={link.label}
+              title="Feature under development"
+            >
+              <link.icon size={18}/>
+              {link.label}
+              <small>SOON</small>
+            </span>
+          ))}
         </nav>
 
-        <div className="nrv-side-bottom">
-          <span className="nrv-status-dot"/>
-          NuurMart Admin
+        <div className="nex-sidebar-footer">
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            disabled={loggingOut}
+          >
+            <LogOut size={18}/>
+            {loggingOut ? "Signing out..." : "Logout"}
+          </button>
         </div>
       </aside>
 
-      <div className="nrv-workspace">
-        <header className="nrv-topbar">
-          <div className="nrv-topbar-heading">
+      <div className="nex-workspace">
+        <header className="nex-topbar">
+          <div className="nex-topbar-left">
             <button
               type="button"
-              className="nrv-mobile-menu"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle admin menu"
+              className="nex-menu-button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation"
             >
-              <Boxes size={19}/>
+              <Menu size={21}/>
             </button>
-            <div>
-              <h1>{title}</h1>
-              <p>{subtitle}</p>
-            </div>
+
+            <span className="nex-header-location">
+              NUURMART ADMIN
+            </span>
+
+            <ChevronLeft
+              size={15}
+              className="nex-header-chevron"
+            />
+
+            <strong>
+              {pathname === "/admin/dashboard"
+                ? "Overview"
+                : pathname === "/admin/products"
+                ? "Products"
+                : pathname === "/admin/categories"
+                ? "Categories"
+                : pathname === "/admin/orders"
+                ? "Orders"
+                : title}
+            </strong>
           </div>
 
-          <div className="nrv-top-actions">
+          <div className="nex-topbar-right">
+            {onSearch && (
+              <label className="nex-topbar-search">
+                <Search size={16}/>
+                <input
+                  type="search"
+                  placeholder="Search orders..."
+                  value={search ?? ""}
+                  onChange={event =>
+                    onSearch(event.target.value)
+                  }
+                />
+              </label>
+            )}
+
             <Link
+              className="nex-store-link"
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="nrv-visit"
               title="Open NuurMart Store"
             >
               <ExternalLink size={17}/>
             </Link>
 
-            {onSearch && (
-              <label className="nrv-header-search">
-                <Search size={17}/>
-                <input
-                  type="search"
-                  placeholder="Search orders..."
-                  value={search ?? ""}
-                  onChange={e => onSearch(e.target.value)}
-                />
-              </label>
-            )}
-
-            <div className="nrv-admin-user">
-              <span className="nrv-avatar">
+            <div className="nex-profile">
+              <span className="nex-profile-avatar">
                 {admin.name.charAt(0).toUpperCase()}
               </span>
               <span>
@@ -265,24 +310,12 @@ export function AdminWorkspace({
                 <small>{admin.role.replace("_", " ")}</small>
               </span>
             </div>
-
-            <button
-              type="button"
-              className="nrv-logout"
-              disabled={signingOut}
-              onClick={() => void logout()}
-            >
-              <LogOut size={17}/>
-              <span>Logout</span>
-            </button>
           </div>
         </header>
 
-        <main className="nrv-main">
-          {logoutError && (
-            <p className="nrv-error" role="alert">
-              {logoutError}
-            </p>
+        <main className="nex-content">
+          {error && (
+            <p className="nex-error" role="alert">{error}</p>
           )}
           {children}
         </main>

@@ -1,0 +1,61 @@
+/* NUURMART PRODUCT LIFECYCLE V7 */
+
+.nvl-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 155px;
+}
+
+.nvl-actions button {
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background .2s ease,
+    border-color .2s ease;
+}
+
+.nvl-actions .nvi-edit {
+  border: 1px solid #f2d5a9;
+  background: #fff7eb;
+  color: #a8640d;
+}
+
+.nvl-actions .nvl-archive {
+  border: 1px solid #d6e2f2;
+  background: #edf3fb;
+  color: #3f628e;
+}
+
+.nvl-actions .nvl-delete {
+  border: 1px solid #f4c7cd;
+  background: #fff0f1;
+  color: #b92b40;
+}
+
+.nvl-actions button:hover:not(:disabled) {
+  filter: brightness(.96);
+}
+
+.nvl-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.nvi-table td:last-child {
+  min-width: 165px;
+}
+
+@media (max-width: 600px) {
+  .nvl-actions {
+    min-width: 140px;
+  }
+
+  .nvl-actions button {
+    padding: 9px 11px;
+  }
+}

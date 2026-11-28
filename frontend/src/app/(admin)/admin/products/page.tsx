@@ -5,6 +5,7 @@ import { AdminWorkspace } from "../AdminWorkspace";
 import "./admin-products-v4.css";
 import "./admin-products-v5.css";
 import "./admin-inventory-v6.css";
+import "./admin-lifecycle-v7.css";
 
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ import { ArrowLeft, Plus, Save, RefreshCw } from "lucide-react";
 import { adminMe } from "@/services/admin-api";
 
 const API = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api"
+  "/api"
 ).replace(/\/$/, "");
 
 type Product = {
@@ -607,6 +608,117 @@ export default function AdminProductsPage() {
   }
 
 
+
+  // NUURMART_PRODUCT_LIFECYCLE_V7_FIXED
+  const [lifecycleBusy, setLifecycleBusy] =
+    useState<string | null>(null);
+
+  async function archiveInventoryProduct(product: Product) {
+    if (lifecycleBusy || saving || uploading) return;
+
+    if (!window.confirm(
+      `Archive "${product.name}"?\n\n` +
+      "The product will be removed from the active catalog."
+    )) {
+      return;
+    }
+
+    setLifecycleBusy(product._id);
+    setError("");
+    setMessage("");
+
+    try {
+      await apiRequest(
+        `/admin/products/${product._id}/archive`,
+        {
+          method: "PATCH"
+        }
+      );
+
+      await load();
+
+      setMessage(
+        `${product.name} archived successfully.`
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to archive product"
+      );
+    } finally {
+      setLifecycleBusy(null);
+    }
+  }
+
+  async function deleteInventoryProduct(product: Product) {
+    if (lifecycleBusy || saving || uploading) return;
+
+    if (product.status !== "archived") {
+      setError(
+        "Archive this product before deleting it."
+      );
+      return;
+    }
+
+    const confirmation = window.prompt(
+      `PERMANENT PRODUCT DELETE\n\n` +
+      `Product: ${product.name}\n` +
+      `SKU: ${product.sku}\n\n` +
+      "This action cannot be undone.\n" +
+      "Enter the exact SKU to confirm:"
+    );
+
+    if (confirmation === null) return;
+
+    if (confirmation.trim() !== product.sku) {
+      setError("SKU confirmation did not match.");
+      return;
+    }
+
+    if (!window.confirm(
+      `FINAL CONFIRMATION\n\n` +
+      `Permanently delete "${product.name}"?\n\n` +
+      "This cannot be undone."
+    )) {
+      return;
+    }
+
+    setLifecycleBusy(product._id);
+    setError("");
+    setMessage("");
+
+    try {
+      const result = await apiRequest(
+        `/admin/products/${product._id}`,
+        {
+          method: "DELETE",
+          body: JSON.stringify({
+            confirmSku: confirmation.trim()
+          })
+        }
+      ) as {
+        mediaCleanupWarning?: boolean;
+      };
+
+      await load();
+
+      setMessage(
+        result.mediaCleanupWarning
+          ? "Product deleted, but some ImageKit cleanup failed."
+          : `${product.name} permanently deleted.`
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete product"
+      );
+    } finally {
+      setLifecycleBusy(null);
+    }
+  }
+
   const inventoryFiltered = products
     .filter(product => {
       const term = productSearch.trim().toLowerCase();
@@ -1196,13 +1308,40 @@ export default function AdminProductsPage() {
                         </td>
 
                         <td>
-                          <button
-                            type="button"
-                            className="nvi-edit"
-                            onClick={() => startEdit(product)}
-                          >
-                            Edit
-                          </button>
+                          <div className="nvl-actions">
+                            <button
+                              type="button"
+                              className="nvi-edit"
+                              disabled={lifecycleBusy !== null}
+                              onClick={() => startEdit(product)}
+                            >
+                              Edit
+                            </button>
+
+                            {product.status !== "archived" ? (
+                              <button
+                                type="button"
+                                className="nvl-archive"
+                                disabled={lifecycleBusy !== null}
+                                onClick={() =>
+                                  void archiveInventoryProduct(product)
+                                }
+                              >
+                                Archive
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="nvl-delete"
+                                disabled={lifecycleBusy !== null}
+                                onClick={() =>
+                                  void deleteInventoryProduct(product)
+                                }
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))

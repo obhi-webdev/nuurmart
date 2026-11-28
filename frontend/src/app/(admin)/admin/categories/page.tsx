@@ -7,7 +7,7 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { adminMe } from "@/services/admin-api";
 
 const API = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api"
+  "/api"
 ).replace(/\/$/, "");
 
 type Category = {

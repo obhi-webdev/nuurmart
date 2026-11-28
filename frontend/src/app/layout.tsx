@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
+// NUURMART_ANALYTICS_V2_FIXED
+import {
+  AnalyticsTracker
+} from "@/components/analytics/AnalyticsTracker";
+
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm",
@@ -26,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.variable} ${playfair.variable}`}>
+        <AnalyticsTracker />
         {children}
       </body>
     </html>

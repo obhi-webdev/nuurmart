@@ -1,3 +1,4 @@
+import { OrderModel } from "../orders/order.model.js";
 
 // NUURMART_IMAGEKIT_ADMIN_V1
 import {
@@ -221,6 +222,188 @@ adminProductRouter.patch(
       });
     } catch (error) {
       dbError(error, res, next);
+    }
+  }
+);
+
+
+// NUURMART_PRODUCT_LIFECYCLE_V7_FIXED
+// Existing adminProductRouter.use(requireAdmin)
+// protects both lifecycle endpoints.
+
+adminProductRouter.patch(
+  "/:id/archive",
+  requireTrustedOrigin,
+  async (req, res, next) => {
+    try {
+      const id = String(req.params.id ?? "");
+
+      if (!/^[a-f0-9]{24}$/i.test(id)) {
+        res.status(400).json({
+          success: false,
+          message: "Invalid product ID"
+        });
+        return;
+      }
+
+      const product = await ProductModel.findByIdAndUpdate(
+        id,
+        { $set: { status: "archived" } },
+        { new: true, runValidators: true }
+      );
+
+      if (!product) {
+        res.status(404).json({
+          success: false,
+          message: "Product not found"
+        });
+        return;
+      }
+
+      res.setHeader("Cache-Control", "no-store");
+
+      res.json({
+        success: true,
+        message: "Product archived successfully",
+        data: product
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+adminProductRouter.delete(
+  "/:id",
+  requireTrustedOrigin,
+  async (req, res, next) => {
+    try {
+      const id = String(req.params.id ?? "");
+
+      const confirmSku =
+        typeof req.body?.confirmSku === "string"
+          ? req.body.confirmSku.trim()
+          : "";
+
+      if (
+        !/^[a-f0-9]{24}$/i.test(id) ||
+        !confirmSku
+      ) {
+        res.status(400).json({
+          success: false,
+          message:
+            "Valid product ID and SKU confirmation required"
+        });
+        return;
+      }
+
+      const product = await ProductModel.findById(id);
+
+      if (!product) {
+        res.status(404).json({
+          success: false,
+          message: "Product not found"
+        });
+        return;
+      }
+
+      if (product.status !== "archived") {
+        res.status(409).json({
+          success: false,
+          message:
+            "Archive the product before permanent deletion"
+        });
+        return;
+      }
+
+      if (confirmSku !== product.sku) {
+        res.status(400).json({
+          success: false,
+          message: "SKU confirmation does not match"
+        });
+        return;
+      }
+
+      // Protect historical order references.
+      // Current checkout stores the product slug
+      // in items.productId.
+      // Also check SKU and ObjectId string.
+
+      const orderReference = await OrderModel.exists({
+        $or: [
+          { "items.productId": product.slug },
+          { "items.productId": String(product._id) },
+          { "items.sku": product.sku }
+        ]
+      });
+
+      if (orderReference) {
+        res.status(409).json({
+          success: false,
+          message:
+            "This product is referenced by an order. " +
+            "Keep it archived to preserve order history."
+        });
+        return;
+      }
+
+      // The status predicate prevents deletion
+      // if the product was reactivated meanwhile.
+      // This does not replace transactional
+      // coordination with concurrent checkout.
+
+      const deleted = await ProductModel.findOneAndDelete({
+        _id: product._id,
+        status: "archived",
+        sku: product.sku,
+        slug: product.slug
+      });
+
+      if (!deleted) {
+        res.status(409).json({
+          success: false,
+          message:
+            "Product changed. Refresh and try again."
+        });
+        return;
+      }
+
+      // Only clean managed images after DB deletion.
+      // The media service checks whether another
+      // product still references each image.
+      // Local/unmanaged images are retained.
+
+      let mediaCleanupWarning = false;
+
+      try {
+        const result = await cleanupRemovedImages(
+          deleted.images ?? [],
+          []
+        );
+
+        mediaCleanupWarning = result.failed > 0;
+      } catch (error) {
+        mediaCleanupWarning = true;
+
+        console.error(
+          "Product image cleanup incomplete:",
+          error instanceof Error
+            ? error.message
+            : error
+        );
+      }
+
+      res.setHeader("Cache-Control", "no-store");
+
+      res.json({
+        success: true,
+        message: mediaCleanupWarning
+          ? "Product deleted; some image cleanup failed"
+          : "Product permanently deleted",
+        mediaCleanupWarning
+      });
+    } catch (error) {
+      next(error);
     }
   }
 );

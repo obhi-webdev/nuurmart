@@ -5,7 +5,7 @@
 import "./login-v2.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -22,7 +22,24 @@ import { adminLogin } from "@/services/admin-api";
 export default function AdminLoginPage() {
   const router = useRouter();
 
+  // NUURMART_LOGIN_REMEMBER_V3
   const [email, setEmail] = useState("");
+  const [rememberEmail, setRememberEmail] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(
+        "nuurmart_admin_remembered_email"
+      );
+
+      if (saved) {
+        setEmail(saved);
+        setRememberEmail(true);
+      }
+    } catch {
+      // Browser storage may be unavailable.
+    }
+  }, []);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -40,6 +57,21 @@ export default function AdminLoginPage() {
 
     try {
       await adminLogin(email.trim(), password);
+
+      try {
+        if (rememberEmail) {
+          localStorage.setItem(
+            "nuurmart_admin_remembered_email",
+            email.trim()
+          );
+        } else {
+          localStorage.removeItem(
+            "nuurmart_admin_remembered_email"
+          );
+        }
+      } catch {
+        // Login still succeeds if storage is unavailable.
+      }
       router.replace("/admin/dashboard");
       router.refresh();
     } catch (err) {
@@ -162,6 +194,7 @@ export default function AdminLoginPage() {
                 </label>
                 <input
                   id="nlogin2-email"
+                  name="username"
                   type="email"
                   autoComplete="username"
                   autoCapitalize="none"
@@ -184,6 +217,7 @@ export default function AdminLoginPage() {
                 <div className="nlogin2-password-wrap">
                   <input
                     id="nlogin2-password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
@@ -214,6 +248,33 @@ export default function AdminLoginPage() {
                   </button>
                 </div>
               </div>
+
+              <label className="nlogin3-remember">
+                <input
+                  type="checkbox"
+                  name="rememberEmail"
+                  checked={rememberEmail}
+                  onChange={event => {
+                    setRememberEmail(event.target.checked);
+
+                    if (!event.target.checked) {
+                      try {
+                        localStorage.removeItem(
+                          "nuurmart_admin_remembered_email"
+                        );
+                      } catch {
+                        // Storage might be unavailable.
+                      }
+                    }
+                  }}
+                />
+                <span>Remember my email on this device</span>
+              </label>
+
+              <p className="nlogin3-password-hint">
+                Your browser can securely save and autofill
+                your password after sign-in.
+              </p>
 
               {error && (
                 <p className="nlogin2-error" role="alert">

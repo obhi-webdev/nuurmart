@@ -496,3 +496,32 @@
     transition: none;
   }
 }
+
+
+/* NUURMART LOGIN V3: REMEMBER EMAIL */
+
+.nlogin3-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  color: #344259;
+  margin-top: -5px;
+}
+
+.nlogin3-remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: #f59a0b;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nlogin3-password-hint {
+  margin: -10px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8793a4;
+}

@@ -6,8 +6,7 @@ import { useCart } from "@/features/cart/use-cart";
 import { formatPrice } from "@/features/products/catalog";
 
 const API = (
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5001/api"
+  "/api"
 ).replace(/\/$/, "");
 
 type Area = "inside_dhaka" | "outside_dhaka";

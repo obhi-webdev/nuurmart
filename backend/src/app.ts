@@ -1,4 +1,10 @@
 import express from "express";
+
+// NUURMART_ANALYTICS_V2_FIXED
+import {
+  publicAnalyticsRouter,
+  adminAnalyticsRouter
+} from "./modules/analytics/analytics.routes.js";
 import { adminOrderRouter } from "./modules/orders/admin-order.routes.js";
 import { orderRouter } from "./modules/orders/order.routes.js";
 import { checkoutRouter } from "./modules/checkout/checkout.routes.js";
@@ -50,6 +56,8 @@ app.use("/api/admin/categories", adminCategoryRouter);
 app.use("/api/checkout", checkoutRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/admin/orders", adminOrderRouter);
+app.use("/api/analytics", publicAnalyticsRouter);
+app.use("/api/admin/analytics", adminAnalyticsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
