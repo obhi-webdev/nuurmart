@@ -6,6 +6,8 @@ import { z } from "zod";
 import { ProductModel } from "../products/product.model.js";
 import { requireTrustedOrigin } from "../auth/admin.security.js";
 import { OrderModel } from "./order.model.js";
+// NUURMART_COUPONS_V10A2
+import { CouponModel } from "../coupons/coupon.model.js";
 
 export const orderRouter = Router();
 
@@ -37,6 +39,11 @@ const checkoutSchema = z.object({
     note: z.string().trim().max(500).default("")
   }),
   deliveryArea: z.enum(["inside_dhaka", "outside_dhaka"]),
+  couponCode: z.string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9][A-Z0-9_-]{2,31}$/)
+    .optional(),
   items: z.array(itemSchema).min(1).max(30)
 }).refine(
   value => new Set(value.items.map(i => i.productId)).size
@@ -196,12 +203,16 @@ orderRouter.post(
     const orderResponse = (order: {
       orderNumber: string;
       subtotal: number;
+      discount?: number;
+      couponCode?: string;
       deliveryFee: number;
       total: number;
       status: string;
     }) => ({
       orderNumber: order.orderNumber,
       subtotal: order.subtotal,
+      discount: order.discount ?? 0,
+      couponCode: order.couponCode ?? "",
       deliveryFee: order.deliveryFee,
       total: order.total,
       status: order.status
@@ -247,6 +258,8 @@ orderRouter.post(
     let createdOrder: {
       orderNumber: string;
       subtotal: number;
+      discount?: number;
+      couponCode?: string;
       deliveryFee: number;
       total: number;
       status: string;
@@ -315,6 +328,53 @@ orderRouter.post(
           });
         }
 
+        // Coupon redemption is in the SAME transaction as stock.
+        // A failed transaction rolls back both changes.
+        let couponCode = "";
+        let discount = 0;
+
+        if (input.couponCode) {
+          const coupon = await CouponModel.findOneAndUpdate(
+            {
+              code: input.couponCode,
+              active: true,
+              expiresAt: { $gt: new Date() },
+              minimumSubtotal: { $lte: subtotal },
+              $expr: {
+                $or: [
+                  { $eq: ["$usageLimit", null] },
+                  { $lt: ["$usedCount", "$usageLimit"] }
+                ]
+              }
+            },
+            { $inc: { usedCount: 1 } },
+            { session, new: true }
+          );
+
+          if (!coupon) {
+            throw new OrderValidationError(
+              "Coupon invalid, expired or usage limit reached"
+            );
+          }
+
+          // All prices are recalculated from database products.
+          const calculated = coupon.type === "percentage"
+            ? money(subtotal * coupon.value / 100)
+            : money(coupon.value);
+
+          discount = money(Math.max(
+            0,
+            Math.min(
+              subtotal,
+              coupon.maximumDiscount === null
+                ? calculated
+                : Math.min(calculated, coupon.maximumDiscount)
+            )
+          ));
+
+          couponCode = coupon.code;
+        }
+
         const orderNumber =
           "NM-" + Date.now().toString(36).toUpperCase() +
           "-" + randomUUID().slice(0, 8).toUpperCase();
@@ -330,8 +390,10 @@ orderRouter.post(
           status: "pending",
           items: lines,
           subtotal,
+          couponCode,
+          discount,
           deliveryFee,
-          total: money(subtotal + deliveryFee),
+          total: money(subtotal - discount + deliveryFee),
           currency: "BDT",
           stockReserved: true
         }], { session });
@@ -343,6 +405,8 @@ orderRouter.post(
         createdOrder = {
           orderNumber: order.orderNumber,
           subtotal: order.subtotal,
+          discount: order.discount ?? 0,
+          couponCode: order.couponCode ?? "",
           deliveryFee: order.deliveryFee,
           total: order.total,
           status: order.status

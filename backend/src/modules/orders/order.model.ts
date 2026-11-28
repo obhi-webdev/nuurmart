@@ -34,6 +34,9 @@ export interface OrderDocument {
     inventoryTracked: boolean;
   }[];
   subtotal: number;
+  // NUURMART_COUPONS_V10A2
+  couponCode?: string;
+  discount?: number;
   deliveryFee: number;
   total: number;
   currency: "BDT";
@@ -80,6 +83,8 @@ const orderSchema = new Schema<OrderDocument>({
   },
   items: { type: [orderItemSchema], required: true },
   subtotal: { type: Number, required: true, min: 0 },
+  couponCode: { type: String, default: "" },
+  discount: { type: Number, default: 0, min: 0 },
   deliveryFee: { type: Number, required: true, min: 0 },
   total: { type: Number, required: true, min: 0 },
   currency: { type: String, enum: ["BDT"], default: "BDT" },

@@ -1,0 +1,273 @@
+/* NUURMART CUSTOMERS V9 FIXED */
+
+.ncu-page { color:#193c34; }
+
+.ncu-heading,
+.ncu-panel-header,
+.ncu-pagination,
+.ncu-drawer-header,
+.ncu-order-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+}
+
+.ncu-heading { margin-bottom:28px; }
+
+.ncu-heading h1 {
+  font-size:33px;
+  font-weight:850;
+  letter-spacing:-.04em;
+  margin:10px 0 7px;
+}
+
+.ncu-heading p,
+.ncu-note {
+  font-size:12px;
+  color:#84968d;
+}
+
+.ncu-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 14px;
+  border:1px solid #dcebe3;
+  background:#f4faf7;
+  border-radius:9px;
+  color:#13776e;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.ncu-stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.ncu-stat {
+  background:#fff;
+  border:1px solid #e1e9e5;
+  border-radius:16px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+}
+
+.ncu-stat-icon {
+  display:grid;
+  place-items:center;
+  height:38px;
+  width:38px;
+  border-radius:10px;
+  background:#e6f5ee;
+  color:#078b82;
+}
+
+.ncu-stat strong {
+  font-size:28px;
+  font-weight:850;
+}
+
+.ncu-stat small {
+  color:#82968c;
+  font-size:11px;
+}
+
+.ncu-panel {
+  background:white;
+  border:1px solid #e1e9e5;
+  border-radius:16px;
+  overflow:hidden;
+}
+
+.ncu-panel-header { padding:23px; }
+
+.ncu-panel-header h2 {
+  font-size:22px;
+  margin:8px 0 0;
+}
+
+.ncu-search {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 13px;
+  border:1px solid #e1e8e5;
+  border-radius:9px;
+  background:#f9fbfa;
+  color:#84988e;
+  width:300px;
+  max-width:100%;
+}
+
+.ncu-search input {
+  border:0;
+  outline:0;
+  background:transparent;
+  min-width:0;
+  width:100%;
+  font-size:12px;
+  color:#254e43;
+}
+
+.ncu-table-wrap { overflow-x:auto; }
+
+.ncu-table {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+  white-space:nowrap;
+}
+
+.ncu-table th {
+  background:#f5f8f6;
+  color:#7f9288;
+  font-size:10px;
+  padding:16px;
+}
+
+.ncu-table td {
+  border-top:1px solid #edf1ee;
+  padding:15px 16px;
+  font-size:12px;
+  color:#405e52;
+}
+
+.ncu-muted {
+  display:block;
+  margin-top:4px;
+  color:#91a39a;
+}
+
+.ncu-empty {
+  text-align:center;
+  padding:50px !important;
+}
+
+.ncu-pagination {
+  border-top:1px solid #edf1ee;
+  padding:15px 22px;
+  font-size:11px;
+  color:#84978e;
+}
+
+.ncu-pagination>div {
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.ncu-pagination button,
+.ncu-drawer-header button {
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:1px solid #e1e8e4;
+  background:white;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.ncu-pagination button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.ncu-note {
+  margin-top:14px;
+  line-height:1.7;
+}
+
+.ncu-error {
+  background:#fff1f1;
+  padding:13px;
+  border-radius:9px;
+  color:#ad3543;
+  margin-bottom:15px;
+}
+
+.ncu-backdrop {
+  position:fixed;
+  inset:0;
+  z-index:80;
+  background:#142d2599;
+  display:flex;
+  justify-content:flex-end;
+}
+
+.ncu-drawer {
+  background:#f8faf8;
+  padding:24px;
+  width:min(520px,100%);
+  height:100%;
+  overflow-y:auto;
+}
+
+.ncu-drawer-header {
+  margin-bottom:20px;
+}
+
+.ncu-drawer-header h2 {
+  font-size:24px;
+  margin:8px 0 4px;
+}
+
+.ncu-drawer-header p {
+  font-size:12px;
+  color:#8b9c94;
+  margin:0;
+}
+
+.ncu-order {
+  background:white;
+  border:1px solid #e2eae5;
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:12px;
+}
+
+.ncu-order-top span {
+  color:#07877e;
+  background:#e8f6ef;
+  padding:7px 10px;
+  border-radius:30px;
+  font-size:10px;
+}
+
+.ncu-order small {
+  color:#8a9d92;
+}
+
+.ncu-items {
+  margin:13px 0;
+  border-block:1px solid #edf1ee;
+  padding:12px 0;
+}
+
+.ncu-items p {
+  color:#59766a;
+  font-size:12px;
+  margin:5px 0;
+}
+
+@media(max-width:800px) {
+  .ncu-heading,
+  .ncu-panel-header { flex-wrap:wrap; }
+
+  .ncu-search { width:100%; }
+}
+
+@media(max-width:600px) {
+  .ncu-stats { grid-template-columns:1fr; }
+  .ncu-heading h1 { font-size:27px; }
+  .ncu-drawer { padding:18px; }
+}

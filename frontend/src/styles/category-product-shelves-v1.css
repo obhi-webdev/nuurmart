@@ -641,3 +641,38 @@
     padding-top: 20px !important;
   }
 }
+
+
+/* NUURMART_SHELF_BANNER_V16 */
+.nmcs-managed-promo {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 120px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: transparent;
+  background-image: none;
+  isolation: isolate;
+}
+
+.nmcs-managed-promo::before,
+.nmcs-managed-promo::after {
+  content: none !important;
+  display: none !important;
+}
+
+.nmcs-managed-promo img {
+  object-fit: cover;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+}
+
+@media (max-width: 700px) {
+  .nmcs-managed-promo {
+    aspect-ratio: 2 / 1;
+    min-height: 100px;
+  }
+}

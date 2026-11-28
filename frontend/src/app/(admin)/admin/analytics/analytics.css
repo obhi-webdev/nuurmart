@@ -1,0 +1,265 @@
+/* NUURMART ANALYTICS PAGE V8 */
+
+.nxa-page {
+  color: #173c34;
+}
+
+.nxa-heading,
+.nxa-toolbar,
+.nxa-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.nxa-heading {
+  margin-bottom: 32px;
+}
+
+.nxa-heading h1 {
+  font-size: 34px;
+  font-weight: 850;
+  letter-spacing: -.045em;
+  margin: 10px 0 7px;
+}
+
+.nxa-heading p,
+.nxa-toolbar p {
+  color: #81938b;
+  font-size: 12px;
+  margin: 0;
+}
+
+.nxa-refresh {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 15px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid #e0e9e4;
+  color: #216358;
+  cursor: pointer;
+}
+
+.nxa-toolbar {
+  margin-bottom: 18px;
+}
+
+.nxa-toolbar strong {
+  font-size: 20px;
+}
+
+.nxa-toolbar p {
+  margin-top: 5px;
+}
+
+.nxa-range {
+  padding: 5px;
+  background: white;
+  border: 1px solid #e1e9e5;
+  border-radius: 10px;
+  display: flex;
+  gap: 4px;
+}
+
+.nxa-range button {
+  border: 0;
+  background: transparent;
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #768b83;
+}
+
+.nxa-range button.active {
+  background: #0b827a;
+  color: white;
+}
+
+.nxa-metrics,
+.nxa-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 13px;
+}
+
+.nxa-card,
+.nxa-chart-card,
+.nxa-detail-grid article {
+  background: #fff;
+  border: 1px solid #e1eae5;
+  border-radius: 16px;
+}
+
+.nxa-card {
+  padding: 20px;
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.nxa-icon {
+  background: #e4f5ed;
+  color: #078b83;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  margin-bottom: 13px;
+}
+
+.nxa-card strong {
+  font-size: 29px;
+  font-weight: 850;
+}
+
+.nxa-card span {
+  color: #8a9b93;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.nxa-chart-card {
+  padding: 24px;
+  margin-top: 18px;
+}
+
+.nxa-chart-heading h2,
+.nxa-detail h2 {
+  font-size: 23px;
+  letter-spacing: -.035em;
+  margin: 8px 0 0;
+}
+
+.nxa-chart-heading > svg {
+  color: #078b83;
+}
+
+.nxa-chart {
+  height: 280px;
+  padding-top: 24px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e8eeea;
+}
+
+.nxa-column {
+  flex: 1;
+  min-width: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.nxa-bar-area {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.nxa-bar-area span {
+  font-size: 10px;
+  color: #4e7d73;
+  font-weight: 750;
+  margin-bottom: 5px;
+}
+
+.nxa-bar {
+  width: 75%;
+  max-width: 48px;
+  min-width: 3px;
+  background: linear-gradient(#12aa9d,#087f85);
+  border-radius: 6px 6px 0 0;
+}
+
+.nxa-column small {
+  height: 24px;
+  font-size: 10px;
+  color: #94a29c;
+  white-space: nowrap;
+}
+
+.nxa-empty {
+  display: grid;
+  place-items: center;
+  height: 250px;
+  color: #92a49a;
+  font-size: 12px;
+}
+
+.nxa-footnote,
+.nxa-disclaimer {
+  color: #92a29a;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 16px;
+}
+
+.nxa-detail {
+  margin-top: 35px;
+}
+
+.nxa-detail-grid {
+  margin-top: 15px;
+}
+
+.nxa-detail-grid article {
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.nxa-detail-grid article span {
+  color: #81958c;
+  font-size: 12px;
+}
+
+.nxa-detail-grid article strong {
+  font-size: 26px;
+  font-weight: 850;
+}
+
+.nxa-error {
+  background: #fff1f1;
+  color: #a33239;
+  padding: 12px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+}
+
+@media(max-width:700px) {
+  .nxa-heading h1 {
+    font-size: 27px;
+  }
+
+  .nxa-heading,
+  .nxa-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .nxa-metrics,
+  .nxa-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nxa-chart {
+    gap: 4px;
+  }
+
+  .nxa-column small {
+    font-size: 8px;
+  }
+}

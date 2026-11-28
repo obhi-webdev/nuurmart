@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -21,6 +21,7 @@ import {
   Truck,
 } from "lucide-react";
 import { StoreHeader } from "@/components/layout/StoreHeader";
+import { StoreBrandLogo } from "@/components/layout/StoreBrandLogo";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { categoryUrl } from "@/features/products/routes";
 import { ProductCard } from "@/components/home/ProductCard";
@@ -41,10 +42,150 @@ const categoryPhotos: Record<string, string> = {
   "Organic Foods": "/images/categories/rice.jpg",
 };
 
+// NUURMART_LANDING_V17
+type LandingSectionId =
+  | "hero"
+  | "categories"
+  | "top"
+  | "shelves"
+  | "all";
+
+type LandingSection = {
+  id: LandingSectionId;
+  enabled: boolean;
+};
+
+const defaultLanding: LandingSection[] = [
+  { id: "hero", enabled: true },
+  { id: "categories", enabled: true },
+  { id: "top", enabled: true },
+  { id: "shelves", enabled: true },
+  { id: "all", enabled: true }
+];
+
+function validLanding(value: unknown): value is LandingSection[] {
+  if (!Array.isArray(value) || value.length !== 5) return false;
+  const ids = defaultLanding.map(section => section.id);
+  return value.every(
+    (section: unknown) => {
+      if (!section || typeof section !== "object") return false;
+      const item = section as Partial<LandingSection>;
+      return ids.includes(item.id as LandingSectionId) &&
+        typeof item.enabled === "boolean";
+    }
+  ) && new Set(value.map(item => item.id)).size === 5;
+}
+
+// NUURMART_SETTINGS_V18
+type PublicSettings = {
+  storeName: string;
+  tagline: string;
+  supportPhone: string;
+  supportEmail: string;
+  address: string;
+  footerNotice: string;
+};
+
+const defaultSettings: PublicSettings = {
+  storeName: "NUURMART",
+  tagline: "NATURALLY GOOD",
+  supportPhone: "",
+  supportEmail: "",
+  address: "Bangladesh",
+  footerNotice: ""
+};
+
 export function Storefront() {
   const [category, setCategory] = useState<Category>("All");
   const [query, setQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
+
+  const [siteSettings, setSiteSettings] =
+    useState<PublicSettings>(defaultSettings);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadSettings() {
+      try {
+        const response = await fetch("/api/settings", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        if (!response.ok) return;
+
+        const result: unknown = await response.json();
+
+        if (
+          !result ||
+          typeof result !== "object" ||
+          !("data" in result)
+        ) return;
+
+        const data = result.data;
+
+        if (!data || typeof data !== "object") return;
+
+        const candidate = data as Partial<PublicSettings>;
+
+        const keys: (keyof PublicSettings)[] = [
+          "storeName",
+          "tagline",
+          "supportPhone",
+          "supportEmail",
+          "address",
+          "footerNotice"
+        ];
+
+        if (!keys.every(
+          key => typeof candidate[key] === "string"
+        )) return;
+
+        if (!controller.signal.aborted) {
+          setSiteSettings(candidate as PublicSettings);
+        }
+      } catch {
+        // Default footer remains visible if API fails.
+      }
+    }
+
+    void loadSettings();
+
+    return () => controller.abort();
+  }, []);
+  const [landingSections, setLandingSections] =
+    useState<LandingSection[]>(defaultLanding);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadLanding() {
+      try {
+        const response = await fetch("/api/landing", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        if (!response.ok) return;
+
+        const result = await response.json();
+
+        if (
+          !controller.signal.aborted &&
+          validLanding(result?.data?.sections)
+        ) {
+          setLandingSections(result.data.sections);
+        }
+      } catch {
+        // Keep the default layout if the API is unavailable.
+      }
+    }
+
+    void loadLanding();
+
+    return () => controller.abort();
+  }, []);
   const cart = useCart();
   const { products, categories, loading, error } = useStoreCatalog();
   // nm3-wishlist-state: session-only wishlist until account APIs exist.
@@ -97,11 +238,29 @@ export function Storefront() {
 
       <main>
         {/* NUURMART_REFERENCE_HOME_V3 */}
-        <PremiumHero />
-        <FeaturedCategories categories={categories} />
-        <TopSellingProducts />
-        <CategoryProductShelves />
-        <AllProductsGrid />
+        {landingSections
+          .filter(section => section.enabled)
+          .map(section => {
+            switch (section.id) {
+              case "hero":
+                return <PremiumHero key={section.id} />;
+              case "categories":
+                return (
+                  <FeaturedCategories
+                    key={section.id}
+                    categories={categories}
+                  />
+                );
+              case "top":
+                return <TopSellingProducts key={section.id} />;
+              case "shelves":
+                return <CategoryProductShelves key={section.id} />;
+              case "all":
+                return <AllProductsGrid key={section.id} />;
+              default:
+                return null;
+            }
+          })}
         </main>
 
             {/* NUURMART_PREMIUM_FOOTER_FINAL_V3 */}
@@ -117,20 +276,8 @@ export function Storefront() {
                 href="/"
                 className="nmft3-logo"
               >
-                <span className="nmft3-logo-symbol">
-                  ✳
-                </span>
-
-                <span className="nmft3-logo-copy">
-                  <strong>
-                    NUUR<span>MART</span>
-                  </strong>
-
-                  <small>
-                    NATURALLY GOOD
-                  </small>
-                </span>
-              </Link>
+              <StoreBrandLogo placement="footer" />
+            </Link>
 
               <p className="nmft3-description">
                 NuurMart brings together natural
@@ -142,13 +289,25 @@ export function Storefront() {
 
               <div className="nmft3-location">
                 <Leaf size={18} />
-                <span>Bangladesh</span>
+                <span>{siteSettings.address || "Bangladesh"}</span>
               </div>
 
-              <p className="nmft3-contact-note">
-                Official contact information
-                will be available soon.
-              </p>
+              <div className="nmft3-contact-note">
+                {siteSettings.supportPhone && (
+                  <p>Phone: {siteSettings.supportPhone}</p>
+                )}
+                {siteSettings.supportEmail && (
+                  <p>Email: {siteSettings.supportEmail}</p>
+                )}
+                {siteSettings.footerNotice && (
+                  <p>{siteSettings.footerNotice}</p>
+                )}
+                {!siteSettings.supportPhone &&
+                 !siteSettings.supportEmail &&
+                 !siteSettings.footerNotice && (
+                  <p>Contact information coming soon.</p>
+                )}
+              </div>
 
             </div>
 

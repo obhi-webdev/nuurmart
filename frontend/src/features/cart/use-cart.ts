@@ -71,7 +71,14 @@ export function useCart() {
 
   useEffect(() => {
     if (loaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      const serialized = JSON.stringify(items);
+
+      if (localStorage.getItem(STORAGE_KEY) !== serialized) {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        window.dispatchEvent(
+          new Event("nuurmart-cart-updated")
+        );
+      }
     }
   }, [items, loaded]);
 
@@ -87,6 +94,43 @@ export function useCart() {
         "nuurmart-cart-cleared",
         onCleared
       );
+    };
+  }, []);
+
+  // NUURMART_GLOBAL_HEADER_V22
+  // Keep all useCart instances synchronized on this tab.
+  useEffect(() => {
+    function synchronize() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed: unknown = raw ? JSON.parse(raw) : [];
+
+        if (!Array.isArray(parsed)) return;
+
+        const valid = parsed.filter(validItem).slice(0, 100);
+
+        setItems(current =>
+          JSON.stringify(current) === JSON.stringify(valid)
+            ? current
+            : valid
+        );
+      } catch {
+        // Keep the current cart if storage is unavailable.
+      }
+    }
+
+    window.addEventListener(
+      "nuurmart-cart-updated",
+      synchronize
+    );
+    window.addEventListener("storage", synchronize);
+
+    return () => {
+      window.removeEventListener(
+        "nuurmart-cart-updated",
+        synchronize
+      );
+      window.removeEventListener("storage", synchronize);
     };
   }, []);
 

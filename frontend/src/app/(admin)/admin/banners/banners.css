@@ -1,0 +1,174 @@
+/* NUURMART BANNERS V11 */
+
+.nb11-page { color:#173d33; }
+
+.nb11-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-bottom:25px;
+}
+
+.nb11-header h1 {
+  font-size:32px;
+  font-weight:850;
+  letter-spacing:-.04em;
+  margin:10px 0 5px;
+}
+
+.nb11-header p,
+.nb11-intro p,
+.nb11-footnote {
+  color:#85988d;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.nb11-light,
+.nb11-upload,
+.nb11-save {
+  border:1px solid #dde9e1;
+  padding:11px 15px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:800;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  cursor:pointer;
+}
+
+.nb11-light {
+  background:white;
+  color:#137d6e;
+}
+
+.nb11-upload {
+  background:#eff8f3;
+  color:#087e73;
+  position:relative;
+  overflow:hidden;
+}
+
+.nb11-upload input {
+  position:absolute;
+  inset:0;
+  width:100%;
+  opacity:0;
+  cursor:pointer;
+}
+
+.nb11-save {
+  background:#07887f;
+  color:white;
+  border-color:#07887f;
+}
+
+.nb11-save:disabled,
+.nb11-light:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.nb11-intro {
+  background:#eef8f2;
+  border-radius:14px;
+  padding:21px;
+  display:flex;
+  align-items:center;
+  gap:17px;
+  color:#078578;
+  margin-bottom:20px;
+}
+
+.nb11-intro strong {
+  color:#254b3e;
+  font-size:16px;
+}
+
+.nb11-intro p { margin:4px 0 0; }
+
+.nb11-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+
+.nb11-card {
+  border:1px solid #e0e9e2;
+  background:white;
+  border-radius:16px;
+  overflow:hidden;
+}
+
+.nb11-preview {
+  position:relative;
+  width:100%;
+  aspect-ratio:16/8;
+  background:#eef3ee;
+}
+
+.nb11-preview img { object-fit:cover; }
+
+.nb11-content { padding:21px; }
+
+.nb11-content h2 {
+  font-size:21px;
+  margin:9px 0 20px;
+}
+
+.nb11-field {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  font-size:12px;
+  font-weight:800;
+  color:#3c6454;
+}
+
+.nb11-field input {
+  padding:12px;
+  border:1px solid #dce8e1;
+  border-radius:9px;
+  font-size:13px;
+  outline-color:#07887f;
+}
+
+.nb11-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+
+.nb11-error,
+.nb11-success {
+  padding:13px;
+  border-radius:9px;
+  font-size:12px;
+  margin-bottom:16px;
+}
+
+.nb11-error {
+  background:#fff0f1;
+  color:#a93240;
+}
+
+.nb11-success {
+  background:#e7f7ee;
+  color:#13765d;
+}
+
+.nb11-footnote { margin-top:20px; }
+
+@media(max-width:850px) {
+  .nb11-grid { grid-template-columns:1fr; }
+}
+
+@media(max-width:500px) {
+  .nb11-header h1 { font-size:27px; }
+  .nb11-content { padding:16px; }
+}

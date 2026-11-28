@@ -1,4 +1,15 @@
 import express from "express";
+import { settingsRouter, adminSettingsRouter } from "./modules/settings/settings.routes.js";
+import { landingRouter, adminLandingRouter } from "./modules/landing/landing.routes.js";
+// NUURMART_BANNERS_V11
+import { bannerRouter } from "./modules/banners/banner.routes.js";
+import { adminBannerRouter } from "./modules/banners/admin-banner.routes.js";
+// NUURMART_ADMIN_COUPONS_V10B
+import {
+  adminCouponRouter
+} from "./modules/coupons/admin-coupon.routes.js";
+// NUURMART_CUSTOMERS_V9_FIXED
+import { adminCustomerRouter } from "./modules/customers/admin-customer.routes.js";
 
 // NUURMART_ANALYTICS_V2_FIXED
 import {
@@ -58,6 +69,14 @@ app.use("/api/orders", orderRouter);
 app.use("/api/admin/orders", adminOrderRouter);
 app.use("/api/analytics", publicAnalyticsRouter);
 app.use("/api/admin/analytics", adminAnalyticsRouter);
+app.use("/api/admin/customers", adminCustomerRouter);
+app.use("/api/admin/coupons", adminCouponRouter);
+app.use("/api/admin/banners", adminBannerRouter);
+app.use("/api/banners", bannerRouter);
+app.use("/api/settings", settingsRouter);
+app.use("/api/admin/settings", adminSettingsRouter);
+app.use("/api/landing", landingRouter);
+app.use("/api/admin/landing", adminLandingRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
 
 // NUURMART_ANALYTICS_V2_FIXED
 import {
@@ -32,6 +33,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${dmSans.variable} ${playfair.variable}`}>
         <AnalyticsTracker />
+        <MetaPixel />
         {children}
       </body>
     </html>

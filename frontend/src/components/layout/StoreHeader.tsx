@@ -1,4 +1,5 @@
 "use client";
+import { StoreBrandLogo } from "./StoreBrandLogo";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -19,6 +20,7 @@ type Props = {
   onQuery: (value: string) => void;
   onCart: () => void;
   onCategory: (value: Category) => void;
+  onSearch?: (query: string) => void;
 };
 
 const navigation: Category[] = [
@@ -36,7 +38,8 @@ export function StoreHeader({
   query,
   onQuery,
   onCart,
-  onCategory
+  onCategory,
+  onSearch
 }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,9 +53,14 @@ export function StoreHeader({
   }
 
   function searchProducts() {
-    document.getElementById("shop")?.scrollIntoView({
-      behavior: "smooth"
-    });
+    const shop = document.getElementById("shop");
+
+    if (shop) {
+      shop.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    onSearch?.(query.trim());
   }
 
   return (
@@ -60,12 +68,8 @@ export function StoreHeader({
       <header className="nmr-header">
         <div className="nmr-container nmr-header-inner">
           <Link href="/" className="nmr-logo">
-            <span className="nmr-logo-mark">✳</span>
-            <span className="nmr-logo-copy">
-              <strong>NUUR<span>MART</span></strong>
-              <small>NATURALLY GOOD</small>
-            </span>
-          </Link>
+              <StoreBrandLogo placement="header" />
+            </Link>
 
           <form
             className="nmr-search"

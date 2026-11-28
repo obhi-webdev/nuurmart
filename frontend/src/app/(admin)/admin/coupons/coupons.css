@@ -1,0 +1,319 @@
+/* NUURMART COUPONS MANAGEMENT V10B */
+
+.ncp-page { color:#193e35; }
+
+.ncp-heading,
+.ncp-intro,
+.ncp-panel-header,
+.ncp-pagination,
+.ncp-modal-header,
+.ncp-modal-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+
+.ncp-heading { margin-bottom:30px; }
+.ncp-heading h1 {
+  font-size:33px;
+  letter-spacing:-.045em;
+  font-weight:850;
+  margin:10px 0 7px;
+}
+
+.ncp-heading p,
+.ncp-panel-header p,
+.ncp-intro p,
+.ncp-note {
+  color:#869a90;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.ncp-primary,
+.ncp-light-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border-radius:9px;
+  padding:12px 17px;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.ncp-primary {
+  background:#07887f;
+  color:white;
+  border:1px solid #07887f;
+}
+
+.ncp-primary:disabled { opacity:.55; }
+
+.ncp-light-button {
+  background:white;
+  border:1px solid #dce9e2;
+  color:#14776c;
+}
+
+.ncp-intro {
+  background:#fff;
+  border:1px solid #e0eae3;
+  border-radius:16px;
+  padding:23px;
+  margin-bottom:18px;
+}
+
+.ncp-intro-icon {
+  background:#e5f6ed;
+  border-radius:12px;
+  color:#07877e;
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.ncp-intro>div:nth-child(2) { flex:1; }
+.ncp-intro h2 { font-size:19px; margin:0 0 4px; }
+.ncp-intro p { margin:0; }
+
+.ncp-panel {
+  border:1px solid #e0e8e3;
+  border-radius:16px;
+  background:white;
+  overflow:hidden;
+}
+
+.ncp-panel-header { padding:24px; }
+.ncp-panel-header h2 { margin:8px 0 3px; font-size:21px; }
+.ncp-panel-header p { margin:0; }
+
+.ncp-search {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid #dfebe4;
+  border-radius:10px;
+  padding:12px;
+  background:#fafcfb;
+  width:270px;
+  max-width:100%;
+}
+
+.ncp-search input {
+  width:100%;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  font-size:12px;
+}
+
+.ncp-table-wrap { overflow-x:auto; }
+.ncp-table {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+  white-space:nowrap;
+}
+
+.ncp-table th {
+  background:#f6f9f7;
+  color:#7c9387;
+  padding:16px;
+  font-size:10px;
+}
+
+.ncp-table td {
+  padding:17px 16px;
+  border-top:1px solid #edf1ee;
+  font-size:12px;
+  color:#3c594c;
+}
+
+.ncp-code {
+  padding:9px 11px;
+  border-radius:8px;
+  background:#eef7f3;
+  color:#06776e;
+  font-weight:850;
+  letter-spacing:.04em;
+}
+
+.ncp-status {
+  border-radius:30px;
+  padding:7px 11px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.ncp-status.active {
+  color:#087b66;
+  background:#e4f6ed;
+}
+
+.ncp-status.inactive {
+  color:#7a8580;
+  background:#eff2f0;
+}
+
+.ncp-status.expired {
+  color:#a46528;
+  background:#fff3e4;
+}
+
+.ncp-actions {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.ncp-actions button {
+  cursor:pointer;
+  background:#f8fbf9;
+  color:#13776b;
+  border:1px solid #e0ebe5;
+  border-radius:8px;
+  padding:9px 11px;
+  font-size:11px;
+  font-weight:750;
+}
+
+.ncp-actions button:disabled {
+  cursor:not-allowed;
+  opacity:.4;
+}
+
+.ncp-pagination {
+  padding:17px 22px;
+  border-top:1px solid #edf1ee;
+  color:#83968b;
+  font-size:11px;
+}
+
+.ncp-pagination>div { display:flex; gap:8px; }
+
+.ncp-pagination button {
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:1px solid #e0e9e4;
+  background:white;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.ncp-pagination button:disabled { opacity:.4; }
+.ncp-empty { padding:55px !important; text-align:center; }
+.ncp-note { margin-top:14px; }
+
+.ncp-error {
+  background:#fff1f1;
+  border:1px solid #f3dede;
+  color:#a73440;
+  border-radius:9px;
+  padding:12px 14px;
+  margin-bottom:15px;
+  font-size:12px;
+}
+
+.ncp-overlay {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#12271f99;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+
+.ncp-modal {
+  width:min(590px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  background:#fff;
+  border-radius:17px;
+  padding:25px;
+}
+
+.ncp-modal-header {
+  margin-bottom:22px;
+}
+
+.ncp-modal-header h2 {
+  margin:9px 0 0;
+  font-size:25px;
+}
+
+.ncp-modal-header button {
+  width:35px;
+  height:35px;
+  border:1px solid #e2eae4;
+  border-radius:9px;
+  background:white;
+  cursor:pointer;
+}
+
+.ncp-form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.ncp-field {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  font-size:12px;
+  font-weight:750;
+}
+
+.ncp-field input,
+.ncp-field select {
+  border:1px solid #dfe8e3;
+  padding:12px;
+  border-radius:9px;
+  background:white;
+  outline-color:#07887f;
+  font-size:13px;
+  width:100%;
+}
+
+.ncp-full { grid-column:1/-1; }
+
+.ncp-check {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  font-size:12px;
+  margin:20px 0;
+}
+
+.ncp-check input { accent-color:#07887f; }
+
+.ncp-modal-footer {
+  border-top:1px solid #edf1ee;
+  padding-top:20px;
+  justify-content:flex-end;
+}
+
+@media(max-width:750px) {
+  .ncp-heading,
+  .ncp-intro,
+  .ncp-panel-header {
+    flex-wrap:wrap;
+  }
+  .ncp-heading h1 { font-size:27px; }
+  .ncp-search { width:100%; }
+}
+
+@media(max-width:480px) {
+  .ncp-form-grid { grid-template-columns:1fr; }
+  .ncp-modal { padding:17px; }
+}

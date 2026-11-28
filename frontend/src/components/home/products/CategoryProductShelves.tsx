@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ShelfPromoBanner } from "./ShelfPromoBanner";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
@@ -307,19 +308,7 @@ export function CategoryProductShelves() {
         href={categoryUrl("Dates")}
       />
 
-      <Link href="/collections" className="nmcs-banner">
-        <Image
-          src="/images/campaigns/organic-market.jpg"
-          alt="NuurMart organic grocery collection"
-          fill
-          sizes="(max-width: 700px) 100vw, 1200px"
-        />
-        <span>
-          <small>DISCOVER NUURMART</small>
-          <strong>Fresh Choices. Naturally Good.</strong>
-          <em>Explore Collection →</em>
-        </span>
-      </Link>
+      <ShelfPromoBanner />
 
       <ProductShelf
         title="Cooking Essentials"

@@ -314,3 +314,767 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+
+
+/* =========================================
+   NUURMART_PREMIUM_ORANGE_V19
+   MOAS-inspired visual direction
+   Storefront only — preserve admin styles
+   ========================================= */
+
+body:has(.nmft3-footer) {
+  --nm-orange: #ff6b14;
+  --nm-orange-deep: #e94b00;
+  --nm-ink: #111216;
+  --nm-muted: #737782;
+  --nm-canvas: #f7f7f5;
+  --nm-white: #ffffff;
+  --nm-outline: #e9e9e7;
+  background: var(--nm-canvas);
+  color: var(--nm-ink);
+}
+
+/* PAGE & SPACING */
+
+body:has(.nmft3-footer) main {
+  background:
+    radial-gradient(
+      ellipse at 95% 3%,
+      rgba(255, 107, 20, .10),
+      transparent 35%
+    ),
+    var(--nm-canvas);
+  min-height: 65vh;
+}
+
+body:has(.nmft3-footer) section {
+  scroll-margin-top: 110px;
+}
+
+/* PRODUCT & CONTENT CARDS */
+
+body:has(.nmft3-footer) :is(
+  .nmcs-card,
+  .nmap-card,
+  .nm-top-selling-card
+) {
+  background: #ffffff;
+  border: 1px solid var(--nm-outline);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(17, 18, 22, .035);
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    border-color .25s ease;
+}
+
+@media (hover: hover) {
+  body:has(.nmft3-footer) :is(
+    .nmcs-card,
+    .nmap-card,
+    .nm-top-selling-card
+  ):hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 107, 20, .35);
+    box-shadow: 0 20px 48px rgba(17, 18, 22, .09);
+  }
+}
+
+/* PRODUCT IMAGE SURFACES */
+
+body:has(.nmft3-footer) :is(
+  .nmcs-picture,
+  .nmap-image,
+  .nm-top-selling-media
+) {
+  background: #f5f4f1;
+  overflow: hidden;
+}
+
+body:has(.nmft3-footer) :is(
+  .nmcs-picture,
+  .nmap-image
+) img {
+  transition: transform .35s ease;
+}
+
+@media (hover: hover) {
+  body:has(.nmft3-footer) :is(
+    .nmcs-card,
+    .nmap-card
+  ):hover img {
+    transform: scale(1.035);
+  }
+}
+
+/* TYPOGRAPHY */
+
+body:has(.nmft3-footer) :is(
+  .nmcs-heading h2,
+  .nmap-heading h2,
+  .nm-top-selling-heading h2
+) {
+  color: var(--nm-ink);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+
+body:has(.nmft3-footer) :is(
+  .nmcs-name,
+  .nmap-card h3,
+  .nm-top-selling-content h3
+) {
+  color: var(--nm-ink);
+  font-weight: 750;
+}
+
+/* ORANGE PRICE EMPHASIS */
+
+body:has(.nmft3-footer) :is(
+  .nmcs-price strong,
+  .nmap-price strong,
+  .nm-top-selling-price strong
+) {
+  color: var(--nm-orange-deep);
+  font-weight: 850;
+}
+
+/* PREMIUM BUTTONS */
+
+body:has(.nmft3-footer) :is(
+  .nmcs-cart,
+  .nm-top-selling-btn-primary
+) {
+  background: linear-gradient(
+    135deg,
+    #ff954d 0%,
+    #ff6b14 48%,
+    #e94b00 100%
+  );
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 750;
+  box-shadow: 0 8px 20px rgba(255, 107, 20, .18);
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+body:has(.nmft3-footer) :is(
+  .nmcs-cart,
+  .nm-top-selling-btn-primary
+):not(:disabled):hover {
+  background: linear-gradient(135deg, #ff812b, #de4300);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(255, 107, 20, .27);
+}
+
+body:has(.nmft3-footer) :is(
+  .nmcs-cart,
+  .nm-top-selling-btn-primary
+):disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* SECONDARY ACTIONS */
+
+body:has(.nmft3-footer) :is(
+  .nm-top-selling-btn-outline,
+  .nmcs-heading > a
+) {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* HERO BANNER */
+
+body:has(.nmft3-footer) :is(
+  .nmr-hero,
+  .nmr-side-banner
+) {
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+body:has(.nmft3-footer) :is(
+  .nmr-hero-arrow,
+  .nmcs-arrow
+) {
+  background: var(--nm-orange);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(255, 107, 20, .18);
+}
+
+body:has(.nmft3-footer) .nmr-slider-dots button.active {
+  background: var(--nm-orange);
+}
+
+/* ADMIN-MANAGED PROMOTIONAL BANNER */
+
+body:has(.nmft3-footer) .nmcs-managed-promo {
+  border-radius: 24px;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 18px 48px rgba(17, 18, 22, .06);
+}
+
+body:has(.nmft3-footer) .nmcs-managed-promo::before,
+body:has(.nmft3-footer) .nmcs-managed-promo::after {
+  display: none !important;
+  content: none !important;
+}
+
+body:has(.nmft3-footer) .nmcs-managed-promo img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* SEARCH, FILTERS, FORM CONTROLS */
+
+body:has(.nmft3-footer) :is(
+  input[type="search"],
+  input[type="text"],
+  select
+) {
+  accent-color: var(--nm-orange);
+}
+
+body:has(.nmft3-footer) :is(
+  input,
+  select,
+  button
+):focus-visible {
+  outline: 2px solid var(--nm-orange);
+  outline-offset: 3px;
+}
+
+/* FOOTER — DARK PREMIUM LOOK */
+
+body:has(.nmft3-footer) .nmft3-footer {
+  background:
+    radial-gradient(
+      circle at 95% 0%,
+      rgba(255, 107, 20, .14),
+      transparent 35%
+    ),
+    #111216;
+  color: #f8fafc;
+}
+
+body:has(.nmft3-footer) .nmft3-footer :is(
+  h2, h3, strong
+) {
+  color: #ffffff;
+}
+
+body:has(.nmft3-footer) .nmft3-footer :is(
+  p, small
+) {
+  color: #c1c3ca;
+}
+
+body:has(.nmft3-footer) .nmft3-footer a {
+  transition: color .2s ease;
+}
+
+body:has(.nmft3-footer) .nmft3-footer a:hover {
+  color: #ff8c42;
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+  body:has(.nmft3-footer) :is(
+    .nmr-hero,
+    .nmr-side-banner,
+    .nmcs-managed-promo
+  ) {
+    border-radius: 15px;
+  }
+
+  body:has(.nmft3-footer) :is(
+    .nmcs-card,
+    .nmap-card,
+    .nm-top-selling-card
+  ) {
+    border-radius: 15px;
+  }
+
+  body:has(.nmft3-footer) :is(
+    .nmcs-heading h2,
+    .nmap-heading h2
+  ) {
+    letter-spacing: -.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.nmft3-footer) :is(
+    .nmcs-card,
+    .nmap-card,
+    .nm-top-selling-card,
+    .nmcs-cart,
+    .nmcs-picture img,
+    .nmap-image img
+  ) {
+    transition: none !important;
+  }
+}
+
+/* NUURMART_PRODUCT_V211 */
+
+/* PAGE */
+.nm4-page {
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgba(255,107,20,.08),
+      transparent 38%
+    ),
+    #f7f7f5;
+  color: #111216;
+  min-height: 75vh;
+  padding-top: 30px;
+  padding-bottom: 90px;
+}
+
+.nm4-page > .nm-container {
+  width: min(calc(100% - 48px), 1280px);
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+/* HEADER */
+.nm4-top {
+  background: #fff;
+  border-bottom: 1px solid #ece9e5;
+  box-shadow: 0 6px 26px rgba(0,0,0,.035);
+}
+
+.nm4-top .nm4-brand {
+  color: #111216;
+  font-weight: 850;
+}
+
+.nm4-top .nm4-brand svg {
+  color: #ff6b14;
+}
+
+.nm4-top nav a:hover,
+.nm4-top .nm4-bag:hover {
+  color: #e94b00;
+}
+
+/* BREADCRUMB */
+.nm4-page .nm4-breadcrumb {
+  color: #737782;
+  margin-bottom: 30px;
+}
+
+.nm4-page .nm4-breadcrumb a:hover {
+  color: #e94b00;
+}
+
+/* PRODUCT LAYOUT */
+.nm4-page .nm4-detail-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.02fr)
+    minmax(0, .98fr);
+  gap: clamp(28px, 5vw, 70px);
+  align-items: start;
+}
+
+/* PRODUCT GALLERY */
+.nm4-page .nmpg-main {
+  position: relative;
+  background: #f3efe9;
+  border: 1px solid #ece5dd;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 45px rgba(0,0,0,.045);
+}
+
+.nm4-page .nmpg-main-photo {
+  object-fit: contain;
+  transition: transform .35s ease;
+}
+
+@media (hover:hover) {
+  .nm4-page .nmpg-main:hover .nmpg-main-photo {
+    transform: scale(1.035);
+  }
+}
+
+.nm4-page .nmpg-discount {
+  background: linear-gradient(135deg,#ff9149,#ff6b14,#e94b00);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  font-weight: 800;
+  padding: 10px 15px;
+  box-shadow: 0 8px 22px rgba(255,107,20,.22);
+}
+
+.nm4-page .nmpg-arrow,
+.nm4-page .nmpg-zoom-button {
+  background: #fff;
+  color: #111216;
+  border: 1px solid #e9e5e0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.065);
+}
+
+.nm4-page .nmpg-arrow:hover,
+.nm4-page .nmpg-zoom-button:hover {
+  background: #ff6b14;
+  color: #fff;
+}
+
+.nm4-page .nmpg-counter {
+  border-radius: 999px;
+  background: #fff;
+  color: #111216;
+}
+
+.nm4-page .nmpg-thumbnails {
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.nm4-page .nmpg-thumb {
+  border-radius: 12px;
+  border: 2px solid transparent;
+  overflow: hidden;
+  background: #f3efe9;
+}
+
+.nm4-page .nmpg-thumb-active {
+  border-color: #ff6b14;
+  box-shadow: 0 5px 16px rgba(255,107,20,.16);
+}
+
+/* PRODUCT INFORMATION CARD */
+.nm4-page .nm4-detail-copy {
+  background: #fff;
+  border: 1px solid #ebe8e3;
+  border-radius: 24px;
+  padding: clamp(24px,3vw,42px);
+  box-shadow: 0 16px 48px rgba(0,0,0,.035);
+}
+
+.nm4-page .nm4-eyebrow {
+  color: #e94b00;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+
+.nm4-page .nm4-detail-copy h1 {
+  color: #111216;
+  font-size: clamp(34px,3.6vw,56px);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+
+.nm4-page .nm4-subtitle {
+  color: #737782;
+  line-height: 1.75;
+}
+
+/* STOCK */
+.nm4-page .nmp-stock {
+  border-radius: 999px;
+  padding: 9px 14px;
+}
+
+.nm4-page .nmp-stock-available {
+  background: #e9f7ee;
+  color: #197743;
+  border: 1px solid #d2eddb;
+}
+
+.nm4-page .nmp-stock-unavailable {
+  background: #fff0ed;
+  color: #b84232;
+}
+
+/* PRICE */
+.nm4-page .nm4-price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nm4-page .nm4-price strong {
+  color: #e94b00;
+  font-size: clamp(32px,3vw,44px);
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+
+.nm4-page .nm4-price del {
+  color: #a3a4aa;
+  font-size: 15px;
+}
+
+/* SPECS */
+.nm4-page .nm4-divider {
+  background: #eeeae5;
+}
+
+.nm4-page .nm4-detail-row {
+  color: #737782;
+}
+
+.nm4-page .nm4-detail-row strong {
+  color: #111216;
+  font-weight: 750;
+}
+
+.nm4-page .nm4-detail-row a {
+  color: #e94b00;
+}
+
+/* DESCRIPTION */
+.nm4-page .nmp-product-description h2 {
+  color: #111216;
+  font-weight: 800;
+}
+
+.nm4-page .nmp-product-description .nm4-description {
+  color: #737782;
+  line-height: 1.9;
+}
+
+/* QUANTITY SELECTOR */
+.nm4-page .nm4-quantity-group > span {
+  color: #111216;
+  font-weight: 800;
+}
+
+.nm4-page .nm4-quantity {
+  border: 1px solid #e8e4df;
+  background: #faf9f7;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nm4-page .nm4-quantity button {
+  color: #111216;
+}
+
+.nm4-page .nm4-quantity button:not(:disabled):hover {
+  background: #fff0e6;
+  color: #e94b00;
+}
+
+.nm4-page .nm4-quantity output {
+  color: #111216;
+  font-weight: 800;
+}
+
+/* ADD TO CART */
+.nm4-page .nm4-add-cart {
+  background: linear-gradient(
+    110deg,
+    #ff9349 0%,
+    #ff6b14 50%,
+    #e94b00 100%
+  );
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  min-height: 58px;
+  font-weight: 850;
+  box-shadow: 0 12px 28px rgba(255,107,20,.22);
+  transition: transform .2s ease,box-shadow .2s ease;
+}
+
+.nm4-page .nm4-add-cart:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 17px 34px rgba(255,107,20,.3);
+}
+
+.nm4-page .nm4-add-cart:disabled {
+  background: #bfc0c4;
+  box-shadow: none;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+/* ASSURANCE */
+.nm4-page .nm4-assurances {
+  background: #fbfaf8;
+  border: 1px solid #f0ede8;
+  border-radius: 15px;
+  padding: 18px;
+}
+
+.nm4-page .nm4-assurances svg {
+  color: #e94b00;
+}
+
+/* RELATED PRODUCTS */
+.nm4-page .nm4-related {
+  margin-top: 90px;
+}
+
+.nm4-page .nm4-section-head h2 {
+  color: #111216;
+  font-weight: 850;
+  letter-spacing: -.04em;
+}
+
+.nm4-page .nm4-section-head h2 em {
+  color: #e94b00;
+}
+
+.nm4-page .nm4-section-head > a {
+  color: #e94b00;
+}
+
+/* ACCESSIBILITY */
+.nm4-page button:focus-visible,
+.nm4-page a:focus-visible {
+  outline: 2px solid #ff6b14;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+  .nm4-page {
+    padding-top: 18px;
+    padding-bottom: 60px;
+  }
+
+  .nm4-page > .nm-container {
+    width: calc(100% - 28px);
+  }
+
+  .nm4-page .nm4-detail-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 24px;
+  }
+
+  .nm4-page .nmpg-main {
+    border-radius: 18px;
+  }
+
+  .nm4-page .nm4-detail-copy {
+    border-radius: 18px;
+    padding: 22px 18px;
+  }
+
+  .nm4-page .nm4-detail-copy h1 {
+    font-size: clamp(30px,8vw,42px);
+  }
+
+  .nm4-page .nm4-price strong {
+    font-size: 34px;
+  }
+
+  .nm4-page .nm4-add-cart {
+    min-height: 56px;
+  }
+
+  .nm4-page .nm4-related {
+    margin-top: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm4-page .nmpg-main-photo,
+  .nm4-page .nm4-add-cart {
+    transition: none !important;
+  }
+}
+
+/* NUURMART_GLOBAL_HEADER_V22 */
+
+.nm-global-store {
+  min-height: 100vh;
+  background: #f7f7f5;
+}
+
+/* The shared header replaces legacy storefront navigation. */
+.nm-global-store .nm4-top,
+.nm-global-store .nmof-header {
+  display: none !important;
+}
+
+/* Keep page-specific checkout titles and order information. */
+
+.nm-global-store .nmr-header {
+  position: relative;
+  z-index: 50;
+  background: #fff;
+}
+
+.nm-global-store .nmr-navigation {
+  position: relative;
+  z-index: 40;
+}
+
+@media (max-width: 760px) {
+  .nm-global-store {
+    min-width: 0;
+    overflow-x: clip;
+  }
+}
+
+/* NUURMART_STICKY_HEADER_V221 */
+
+/* Keep header visible while scrolling */
+.nmr-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 22px rgba(17, 18, 22, 0.06);
+}
+
+/* Category navigation stays directly below header */
+.nmr-navigation {
+  position: relative;
+  z-index: 999;
+}
+
+/* Make the global header stick correctly */
+.nm-global-store .nmr-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Mobile header */
+@media (max-width: 760px) {
+  .nmr-header {
+    top: 0;
+    z-index: 1000;
+  }
+}
+
+/* NUURMART_DUPLICATE_NAV_V222 */
+
+/*
+  Global StoreHeader already provides
+  the category navigation.
+
+  Hide only the legacy Collections
+  navigation inside the store layout.
+*/
+
+.nm-global-store .nmof-nav {
+  display: none !important;
+}

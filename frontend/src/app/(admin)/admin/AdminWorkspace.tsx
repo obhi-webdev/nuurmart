@@ -73,7 +73,6 @@ const upcoming = [
   { label: "Customers", icon: Users },
   { label: "Coupons", icon: TicketPercent },
   { label: "Banners", icon: ImageIcon },
-  { label: "Website Media", icon: ImageIcon },
   { label: "Landing Pages", icon: FileText },
   { label: "Settings", icon: Settings }
 ];
@@ -195,11 +194,18 @@ export function AdminWorkspace({
             Overview
           </Link>
 
-          <span className="nex-nav-disabled" title="Coming soon">
+          <Link
+            href="/admin/analytics"
+            className={
+              pathname === "/admin/analytics"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
             <BarChart3 size={18}/>
             Analytics
-            <small>SOON</small>
-          </span>
+          </Link>
 
           {links.slice(1).map(link => (
             <Link
@@ -217,7 +223,81 @@ export function AdminWorkspace({
             </Link>
           ))}
 
-          {upcoming.slice(1).map(link => (
+          <Link
+            href="/admin/customers"
+            className={
+              pathname === "/admin/customers"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <Users size={18}/>
+            Customers
+          </Link>
+
+          <Link
+            href="/admin/coupons"
+            className={
+              pathname === "/admin/coupons"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <TicketPercent size={18}/>
+            Coupons
+          </Link>
+
+          {/* NUURMART_BANNERS_V11 */}
+          <Link
+            href="/admin/banners"
+            className={
+              pathname === "/admin/banners"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <ImageIcon size={18}/>
+            Banners
+          </Link>
+
+          {/* NUURMART_LANDING_V17 */}
+          <Link
+            href="/admin/landing-pages"
+            className={
+              pathname === "/admin/landing-pages"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <FileText size={18}/>
+            Landing Pages
+          </Link>
+
+          {/* NUURMART_SETTINGS_V18 */}
+          <Link
+            href="/admin/settings"
+            className={
+              pathname === "/admin/settings"
+                ? "nex-nav-link active"
+                : "nex-nav-link"
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <Settings size={18}/>
+            Settings
+          </Link>
+
+          {upcoming.slice(1).filter(
+            link => link.label !== "Customers" &&
+              link.label !== "Coupons" &&
+              link.label !== "Banners" &&
+              link.label !== "Landing Pages" &&
+              link.label !== "Settings"
+          ).map(link => (
             <span
               className="nex-nav-disabled"
               key={link.label}
